@@ -1,5 +1,5 @@
 import { composeStory } from '@storybook/react-vite';
-import { customRender, screen, userEvent } from 'test-utils';
+import { customRender, screen, userEvent, waitFor } from 'test-utils';
 import Meta, { Default, MultiCombobox, WithFieldset } from './combobox.stories';
 
 const Combobox = composeStory(Default, Meta);
@@ -20,7 +20,7 @@ test('open / close', async () => {
 
   await userEvent.click(trigger);
   expect(input).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
 });
 
 test('select', async () => {
@@ -30,7 +30,7 @@ test('select', async () => {
 
   await userEvent.click(trigger);
   await userEvent.click(screen.getByRole('option', { name: 'TypeScript' }));
-  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   expect(input).toHaveValue('TypeScript');
 });
 
