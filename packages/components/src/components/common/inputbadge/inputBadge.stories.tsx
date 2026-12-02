@@ -1,4 +1,6 @@
 import preview from '../../../storybook/preview';
+import { expect } from 'storybook/test';
+import { inputBadge, inputBadgeText } from './inputBadge.css';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { BasicField } from '../field/field';
 import { InputBadge, InputBadgeArea } from './inputBadge';
@@ -54,4 +56,23 @@ export const InputBadgeMessage = meta.story({
       <InputBadge {...props} />
     </BasicField>
   )
+});
+
+Default.test('InputBadge', async ({ canvas }) => {
+  await expect(canvas.getByText('<%= ivy.log.info() %>')).toHaveClass(inputBadge);
+  await expect(canvas.getByText('demoData')).toHaveClass(inputBadge);
+  await expect(canvas.getByText('logic.demoLogic')).toHaveClass(inputBadge);
+  await expect(canvas.getByText('noBadge1')).toHaveClass(inputBadgeText);
+  const expBadge = canvas.getByText('expression');
+  await expect(expBadge).toHaveClass(inputBadge);
+  const expBadgeIcon = expBadge.parentElement?.querySelector('i.ivy-start-program');
+  await expect(expBadgeIcon).toBeVisible();
+});
+
+BadgeArea.test('InputBadgeArea', async ({ canvas }) => {
+  await expect(canvas.getByText('<%= ivy.log.info() %>')).toHaveClass(inputBadge);
+  await expect(canvas.getByText('demoData')).toHaveClass(inputBadge);
+  await expect(canvas.getByText('logic.demoLogic')).toHaveClass(inputBadge);
+  await expect(canvas.getByText('noBadge1')).toHaveClass(inputBadgeText);
+  await expect(canvas.getAllByRole('row')).toHaveLength(2);
 });

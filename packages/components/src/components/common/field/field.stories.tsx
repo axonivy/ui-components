@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { Input } from '@/components/common/input/input';
 import { IvyIcons } from '@axonivy/ui-icons';
@@ -38,4 +39,14 @@ export const WithControl = meta.story({
       <Input />
     </BasicField>
   )
+});
+
+WithControl.test('control', async ({ canvas }) => {
+  await expect(canvas.getByRole('button', { name: 'Remove row' })).toBeVisible();
+});
+
+WithMessage.test('message', async ({ canvas }) => {
+  const input = canvas.getByRole('textbox');
+  const message = canvas.getByRole('paragraph');
+  await expect(input).toHaveAttribute('aria-describedby', message.id);
 });

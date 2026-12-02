@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { Combobox } from '@/components/common/combobox-ds/combobox';
 import { BasicField } from '@/components/common/field/field';
@@ -160,4 +161,14 @@ export const WithBasicDialogContent = meta.story({
       </Dialog>
     );
   }
+});
+
+Default.test('BasicDialog', async ({ userEvent }) => {
+  await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Open Dialog' }));
+  await expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(async () => {
+    await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+  });
 });

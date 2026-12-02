@@ -1,4 +1,6 @@
 import preview from '../../../../storybook/preview';
+import { expect } from 'storybook/test';
+import { ReadonlyProvider } from '@/context/useReadonly';
 import { useMultiSelectRow, useTableKeyHandler } from '@/components/common/table/hooks/hooks';
 import { dataTableHelper, resetAndSetRowSelection } from '@/components/common/table/utils';
 import { arraymove, arrayMoveMultiple, indexOf } from '@/utils/array';
@@ -306,3 +308,175 @@ export const MultiSelectWithReorder = meta.story({
     );
   }
 });
+
+Select.test('select', async ({ canvas, userEvent }) => {
+  const row = canvas.getAllByRole('row')[1];
+  await expect(row).toHaveAttribute('data-state', 'unselected');
+  await expect(canvas.getByTitle('selected-row')).not.toHaveTextContent('Selected Row: ken99@yahoo.com');
+  await userEvent.click(requireElement(row));
+  await expect(row).toHaveAttribute('data-state', 'selected');
+  await expect(canvas.getByTitle('selected-row')).toHaveTextContent('Selected Row: ken99@yahoo.com');
+});
+
+MultiSelectWithReorder.test('ctrl select', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'unselected');
+  await userEvent.click(requireElement(rows[1]));
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.keyboard('[ControlLeft>]');
+  await userEvent.click(requireElement(rows[3]));
+
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+});
+
+MultiSelectWithReorder.test('shift select', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'unselected');
+  await userEvent.click(requireElement(rows[1]));
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.keyboard('[ShiftLeft>]');
+  await userEvent.click(requireElement(rows[3]));
+
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.click(requireElement(rows[2]));
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'unselected');
+});
+
+MultiSelectWithReorder.test('ctrl+shift select', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await userEvent.click(requireElement(rows[1]));
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.keyboard('[ControlLeft>]');
+  await userEvent.click(requireElement(rows[3]));
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.keyboard('[ShiftLeft>]');
+  await userEvent.click(requireElement(rows[5]));
+
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[4]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[5]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.click(requireElement(rows[4]));
+
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[4]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[5]).toHaveAttribute('data-state', 'selected');
+});
+
+MultiSelectWithReorder.test('keyboard select', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await userEvent.keyboard('[Tab]');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'selected');
+});
+
+MultiSelectWithReorder.test('keyboard shift select', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await userEvent.keyboard('[Tab]');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  await userEvent.keyboard('[ShiftLeft>][ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'selected');
+});
+
+MultiSelectWithReorder.test('keyboard alt reorder', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await userEvent.keyboard('[Tab]');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[1]).toHaveTextContent('successken99@yahoo.com');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[2]).toHaveTextContent('successAbe45@gmail.com');
+  await userEvent.keyboard('[AltLeft>][ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[1]).toHaveTextContent('successAbe45@gmail.com');
+  await expect(rows[2]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveTextContent('successken99@yahoo.com');
+});
+
+MultiSelectWithReorder.test(
+  'keyboard alt reorder disabled when readonly',
+  {
+    decorators: [
+      Story => (
+        <ReadonlyProvider readonly>
+          <Story />
+        </ReadonlyProvider>
+      )
+    ]
+  },
+  async ({ canvas, userEvent }) => {
+    const rows = canvas.getAllByRole('row');
+    await userEvent.keyboard('[Tab]');
+    await userEvent.keyboard('[ArrowDown]');
+    await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+    await expect(rows[1]).toHaveTextContent('successken99@yahoo.com');
+    await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+    await expect(rows[2]).toHaveTextContent('successAbe45@gmail.com');
+    await userEvent.keyboard('[AltLeft>][ArrowDown]');
+    await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+    await expect(rows[1]).toHaveTextContent('successken99@yahoo.com');
+    await expect(rows[2]).toHaveAttribute('data-state', 'selected');
+    await expect(rows[2]).toHaveTextContent('successAbe45@gmail.com');
+  }
+);
+
+Message.test('message', async ({ canvas }) => {
+  const row = canvas.getAllByRole('row')[4];
+  await expect(row).toHaveClass('ui-message-row');
+  await expect(row).toHaveTextContent('This is an error');
+});
+
+Reorder.test('reorder', async ({ canvas }) => {
+  const row = canvas.getAllByRole('row')[1];
+  await expect(row).toHaveAttribute('draggable', 'true');
+  await expect(row).toHaveAttribute('data-drag-state', 'false');
+  await expect(row).toHaveAttribute('data-drop-target-state', 'false');
+});
+
+Reorder.test(
+  'reorder disabled when readonly',
+  {
+    decorators: [
+      Story => (
+        <ReadonlyProvider readonly>
+          <Story />
+        </ReadonlyProvider>
+      )
+    ]
+  },
+  async ({ canvas }) => {
+    const row = canvas.getAllByRole('row')[1];
+    await expect(row).not.toHaveAttribute('draggable', 'true');
+    await expect(row).not.toHaveAttribute('data-drag-state', 'false');
+    await expect(row).not.toHaveAttribute('data-drop-target-state', 'false');
+  }
+);
+
+function requireElement(element: HTMLElement | undefined) {
+  if (!element) throw new Error('Expected element to exist');
+  return element;
+}

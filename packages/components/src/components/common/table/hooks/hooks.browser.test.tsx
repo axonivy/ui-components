@@ -1,7 +1,7 @@
 import { useMultiSelectRow } from '@/components/common/table/hooks/hooks';
 import { setupTable } from '@/components/common/table/test-utils/setup';
 import { act } from 'react';
-import { customRenderHook } from 'test-utils';
+import { customRenderHook } from '@/test-utils/renderHook';
 
 describe('handleMultiSelectOnRowClick', () => {
   test('ctrl+click selects/deselects row', () => {

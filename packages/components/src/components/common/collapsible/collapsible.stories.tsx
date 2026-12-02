@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, waitFor } from 'storybook/test';
 import { ButtonGroup } from '@/components/common/button/button';
 import { Message, type MessageData } from '@/components/common/message/message';
 import { IvyIcons } from '@axonivy/ui-icons';
@@ -76,7 +77,7 @@ export const Controls = meta.story({
   }
 });
 
-export const Basic = meta.type<{ args: Pick<BasicCollapsibleProps, 'open' | 'state' | 'controls'> }>().story({
+export const Basic = meta.type<{ args: Pick<BasicCollapsibleProps, 'open' | 'defaultOpen' | 'state' | 'controls'> }>().story({
   args: {
     open: undefined,
     state: { messages: [{ variant: 'warning', message: 'there is a warning in here' }] },
@@ -93,3 +94,70 @@ export const Basic = meta.type<{ args: Pick<BasicCollapsibleProps, 'open' | 'sta
     );
   }
 });
+
+Default.test('open', async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole('button');
+  await expect(trigger).toHaveAttribute('data-state', 'closed');
+  await expect(canvas.queryByRole('region')).not.toBeInTheDocument();
+
+  await userEvent.click(trigger);
+  await expect(trigger).toHaveAttribute('data-state', 'open');
+  await expect(canvas.getByRole('region')).toHaveTextContent('@radix-ui/colors');
+
+  await userEvent.click(trigger);
+  await expect(trigger).toHaveAttribute('data-state', 'closed');
+  await waitFor(async () => expect(canvas.queryByRole('region')).not.toBeInTheDocument());
+});
+
+Default.test('keyboard', async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole('button');
+  await expect(canvas.queryByRole('region')).not.toBeInTheDocument();
+
+  await userEvent.tab();
+  await expect(trigger).toHaveFocus();
+
+  await userEvent.keyboard('[Enter]');
+  await expect(trigger).toHaveAttribute('data-state', 'open');
+  await expect(canvas.getByRole('region')).toHaveTextContent('@radix-ui/colors');
+
+  await userEvent.keyboard('[Space]');
+  await expect(trigger).toHaveAttribute('data-state', 'closed');
+});
+
+State.test('state', async ({ canvas }) => {
+  const state = canvas.getByRole('status');
+  await expect(state).toHaveAttribute('data-state', 'warning');
+});
+
+Controls.test('control', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Toggle' }));
+  await expect(canvas.getByRole('button', { name: 'Maximize' })).toBeVisible();
+});
+
+Basic.test('Starts closed without state', { args: { state: undefined } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'closed');
+});
+
+Basic.test('Starts closed with empty messages', { args: { state: { messages: [] } } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'closed');
+});
+
+Basic.test('Starts closed with messages and defaultOpen false', { args: { defaultOpen: false } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'closed');
+});
+
+Basic.test('Starts open with messages', async ({ canvas }) => {
+  await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'open');
+});
+
+Basic.test('Starts open without state and defaultOpen true', { args: { state: undefined, defaultOpen: true } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'open');
+});
+
+Basic.test(
+  'Starts open with empty messages and defaultOpen true',
+  { args: { state: { messages: [] }, defaultOpen: true } },
+  async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'open');
+  }
+);

@@ -1,4 +1,5 @@
 import preview from '../../../../storybook/preview';
+import { expect, fn, screen } from 'storybook/test';
 import { Flex } from '@/components/common/flex/flex';
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@/components/common/popover/popover';
 import { cn } from '@/utils/class-name';
@@ -120,3 +121,79 @@ export const PopoverPalette = meta.story(() => (
     </Popover>
   </Flex>
 ));
+
+Default.test(
+  'action',
+  {
+    beforeEach: () => {
+      const original = window.alert;
+      window.alert = fn();
+      return () => {
+        window.alert = original;
+      };
+    }
+  },
+  async ({ canvas, userEvent }) => {
+    const userTask = canvas.getAllByRole('button')[0];
+    await expect(userTask).toHaveAccessibleName('User Task');
+    await userEvent.click(canvas.getByRole('button', { name: 'User Task' }));
+    await expect(window.alert).toHaveBeenCalledWith('User Task');
+  }
+);
+
+Default.test('search', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('heading')).toHaveLength(3);
+  await expect(canvas.getAllByRole('button')).toHaveLength(8);
+
+  await userEvent.type(canvas.getByRole('textbox'), 'ser');
+  await expect(canvas.getAllByRole('heading')).toHaveLength(2);
+  await expect(canvas.getAllByRole('button')).toHaveLength(4);
+  await expect(canvas.getAllByRole('button')[1]).toHaveAccessibleName('User Task');
+
+  await userEvent.type(canvas.getByRole('textbox'), 'asdf');
+  await expect(canvas.queryByRole('heading')).not.toBeInTheDocument();
+  await expect(canvas.getAllByRole('button')).toHaveLength(1);
+  await expect(canvas.getByText('No elements found')).toBeInTheDocument();
+});
+
+Default.test(
+  'keyboard',
+  {
+    beforeEach: () => {
+      const original = window.alert;
+      window.alert = fn();
+      return () => {
+        window.alert = original;
+      };
+    }
+  },
+  async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('textbox')).toHaveFocus();
+
+    await userEvent.tab();
+    await expect(canvas.getAllByRole('button')[0]).toHaveFocus();
+    await userEvent.keyboard('[Enter]');
+    await expect(window.alert).toHaveBeenCalledWith('User Task');
+  }
+);
+
+CustomPalette.test('custom', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('heading')).toHaveLength(3);
+  await expect(canvas.getAllByRole('button')).toHaveLength(8);
+  await expect(canvas.getAllByRole('button')[0]).toHaveAccessibleName('Input');
+  await expect(canvas.getAllByRole('button')[0]).toHaveAttribute('draggable', 'true');
+
+  await userEvent.type(canvas.getByRole('textbox'), 'custom');
+  await expect(canvas.getAllByRole('heading')).toHaveLength(1);
+  await expect(canvas.getAllByRole('button')).toHaveLength(2);
+  await expect(canvas.getAllByRole('button')[1]).toHaveAccessibleName('Textarea');
+});
+
+PopoverPalette.test('popover', async ({ userEvent }) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Default Palette' }));
+  await expect(screen.getByRole('button', { name: 'User Task' })).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Custom Palette' }));
+  await expect(screen.getByRole('button', { name: 'Input' })).toBeInTheDocument();
+});

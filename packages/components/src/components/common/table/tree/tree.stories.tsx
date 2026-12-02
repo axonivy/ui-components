@@ -1,4 +1,5 @@
 import preview from '../../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { Flex } from '@/components/common/flex/flex';
 import { ExpandableHeader, TableGlobalFilter, TableResizableHeader } from '@/components/common/table/header/header';
 import { useTableKeyHandler } from '@/components/common/table/hooks/hooks';
@@ -211,3 +212,71 @@ export const Select = meta.story({
     );
   }
 });
+
+Default.test('tree', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('row')).toHaveLength(7);
+  await userEvent.click(requireElement(canvas.getAllByRole('button', { name: 'Collapse row' })[0]));
+  await expect(canvas.getAllByRole('row')).toHaveLength(3);
+  await userEvent.click(canvas.getByRole('button', { name: 'Expand tree' }));
+  await expect(canvas.getAllByRole('row')).toHaveLength(7);
+});
+
+CustomValue.test('custom', async ({ canvas }) => {
+  await expect(canvas.getAllByRole('row')[1]).toHaveTextContent('rootScalarMore infovalue');
+});
+
+Lazy.test('lazy', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('row')).toHaveLength(8);
+  await userEvent.click(requireElement(canvas.getAllByRole('button', { name: 'Expand row' }).at(-1)));
+  await expect(canvas.getAllByRole('row')).toHaveLength(9);
+  await userEvent.click(requireElement(canvas.getAllByRole('button', { name: 'Expand row' }).at(-1)));
+  await expect(canvas.getAllByRole('row')).toHaveLength(10);
+  await userEvent.click(requireElement(canvas.getAllByRole('button', { name: 'Expand row' }).at(-1)));
+  await expect(canvas.getAllByRole('row')).toHaveLength(11);
+  await userEvent.click(requireElement(canvas.getAllByRole('button', { name: 'Expand row' }).at(-1)));
+  await expect(canvas.getAllByRole('row')).toHaveLength(12);
+});
+
+Search.test('search', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('row')).toHaveLength(7);
+  const search = canvas.getByRole('textbox');
+  await userEvent.type(search, 'user');
+  await expect(canvas.getAllByRole('row')).toHaveLength(4);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, '1234');
+  await expect(canvas.getAllByRole('row')).toHaveLength(3);
+
+  await userEvent.clear(search);
+  await userEvent.type(search, 'unknown');
+  await expect(canvas.getAllByRole('row')).toHaveLength(1);
+});
+
+Select.test('keyboard', async ({ canvas, userEvent }) => {
+  const rows = canvas.getAllByRole('row');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await userEvent.click(requireElement(rows[1]));
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(rows[3]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+
+  await userEvent.keyboard('[ArrowUp]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[6]).toHaveAttribute('data-state', 'selected');
+});
+
+function requireElement(element: HTMLElement | undefined) {
+  if (!element) throw new Error('Expected element to exist');
+  return element;
+}

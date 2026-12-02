@@ -1,6 +1,7 @@
 import preview from '../../../storybook/preview';
 import { ButtonGroup } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
+import { expect } from 'storybook/test';
 import {
   Accordion,
   AccordionContent,
@@ -141,4 +142,54 @@ export const Basic = meta.story({
       </BasicAccordionItem>
     </Accordion>
   )
+});
+
+Default.test('Opens one panel at a time', async ({ canvas, userEvent }) => {
+  const items = canvas.getAllByRole('button');
+  await expect(items).toHaveLength(3);
+  await expect(items.at(0)).toHaveAttribute('data-state', 'closed');
+  await expect(canvas.queryByRole('region')).not.toBeInTheDocument();
+
+  await userEvent.click(canvas.getByRole('button', { name: 'Is it accessible?' }));
+  await expect(items.at(0)).toHaveAttribute('data-state', 'open');
+  await expect(canvas.getByRole('region')).toHaveTextContent('WAI-ARIA design pattern');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'Is it styled?' }));
+  await expect(items.at(0)).toHaveAttribute('data-state', 'closed');
+  await expect(items.at(1)).toHaveAttribute('data-state', 'open');
+  await expect(canvas.getByRole('region', { name: 'Is it styled?' })).toHaveTextContent('default styles');
+});
+
+Default.test('Toggles a panel with the keyboard', async ({ canvas, userEvent }) => {
+  const items = canvas.getAllByRole('button');
+  await expect(canvas.queryByRole('region')).not.toBeInTheDocument();
+
+  await userEvent.tab();
+  await expect(items.at(0)).toHaveFocus();
+
+  await userEvent.tab();
+  await expect(items.at(1)).toHaveFocus();
+
+  await userEvent.keyboard('[Enter]');
+  await expect(items.at(1)).toHaveAttribute('data-state', 'open');
+  await expect(canvas.getByRole('region')).toHaveTextContent('default styles');
+
+  await userEvent.keyboard('[Space]');
+  await expect(items.at(1)).toHaveAttribute('data-state', 'closed');
+});
+
+State.test('Shows configured, warning, and error states', async ({ canvas }) => {
+  const states = canvas.getAllByRole('status');
+  await expect(states).toHaveLength(3);
+  await expect(states.at(0)).toHaveAttribute('data-state', 'configured');
+  await expect(states.at(1)).toHaveAttribute('data-state', 'warning');
+  await expect(states.at(2)).toHaveAttribute('data-state', 'error');
+});
+
+Controls.test('Shows the reset control when expanded', async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole('button', { name: 'With control' });
+  await expect(trigger).toBeVisible();
+  await expect(canvas.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
+  await userEvent.click(trigger);
+  await expect(canvas.getByRole('button', { name: 'Reset' })).toBeVisible();
 });
