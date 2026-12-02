@@ -7,7 +7,7 @@ const meta: Meta<typeof Message> = {
   title: 'Common/Message',
   component: Message,
   argTypes: {
-    variant: { type: 'string', control: 'select', defaultValue: 'default', options: [undefined, 'description', 'info', 'warning', 'error'] }
+    variant: { type: 'string', control: 'select', options: [undefined, 'description', 'info', 'warning', 'error'] }
   },
   args: {
     message: 'This is a message',

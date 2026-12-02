@@ -16,7 +16,6 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       description: 'Global theme for components',
-      defaultValue: 'light',
       toolbar: {
         title: 'Theme',
         icon: 'circlehollow',
@@ -27,7 +26,6 @@ const preview: Preview = {
       }
     },
     readonly: {
-      defaultValue: 'false',
       toolbar: {
         icon: 'unlock',
         items: [
@@ -51,7 +49,8 @@ const preview: Preview = {
     }
   ],
 
-  tags: ['autodocs']
+  tags: ['autodocs'],
+  initialGlobals: { theme: 'light', readonly: 'false' }
 };
 
 export default preview;

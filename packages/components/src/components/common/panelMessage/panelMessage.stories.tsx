@@ -18,7 +18,7 @@ export const Default: Story = {
     mode: 'column'
   },
   argTypes: {
-    mode: { type: 'string', control: 'select', defaultValue: 'default', options: ['column', 'row'] }
+    mode: { type: 'string', control: 'select', options: ['column', 'row'] }
   },
   render: props => <PanelMessage {...props} />
 };
