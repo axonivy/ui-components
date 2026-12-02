@@ -1,4 +1,5 @@
 import preview from '../storybook/preview';
+import { expect } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { hotkeyText } from '@/utils/hotkey';
@@ -142,3 +143,98 @@ const Comp = () => {
     </>
   );
 };
+
+Default.test('hotkey', async ({ canvas, userEvent }) => {
+  const text = canvas.getByText(/Pressed the/);
+  await expect(text).toHaveTextContent('0 times');
+
+  await userEvent.keyboard('{Control>}{Alt>}n{/Alt}{/Control}');
+  await expect(text).toHaveTextContent('1 times');
+});
+
+Global.test('global', async ({ canvas, userEvent }) => {
+  const text = canvas.getByText(/Count:/);
+  await expect(text).toHaveTextContent('0');
+  await userEvent.keyboard('q');
+  await expect(text).toHaveTextContent('1');
+  await userEvent.keyboard('w');
+  await expect(text).toHaveTextContent('0');
+  await userEvent.keyboard('w');
+  await expect(text).toHaveTextContent('-1');
+});
+
+Scoped.test('scoped', async ({ canvas, userEvent }) => {
+  const text = canvas.getByText(/Count:/);
+  await expect(text).toHaveTextContent('0');
+  await userEvent.keyboard('c');
+  await expect(text).toHaveTextContent('0');
+  await userEvent.click(text);
+  await userEvent.keyboard('c');
+  await expect(text).toHaveTextContent('1');
+});
+
+WithScopes.test('withScopes simple', async ({ canvas, userEvent }) => {
+  const text = canvas.getByText(/Count:/);
+  const activeScopes = canvas.getByTitle('active-scopes');
+
+  await expect(text).toHaveTextContent('1');
+  await expect(activeScopes).toHaveTextContent('global | multiply');
+  await userEvent.keyboard('q');
+  await expect(text).toHaveTextContent('1');
+  await userEvent.keyboard('w');
+  await expect(text).toHaveTextContent('1');
+  await userEvent.keyboard('e');
+  await expect(text).toHaveTextContent('2');
+  await userEvent.click(canvas.getByRole('button', { name: 'activate count scope' }));
+  await expect(activeScopes).toHaveTextContent('count');
+  await userEvent.keyboard('e');
+  await expect(text).toHaveTextContent('2');
+  await userEvent.keyboard('q');
+  await expect(text).toHaveTextContent('3');
+  await userEvent.keyboard('w');
+  await expect(text).toHaveTextContent('2');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'restore local scope' }));
+  await expect(activeScopes).toHaveTextContent('global | multiply');
+  await userEvent.keyboard('q');
+  await expect(text).toHaveTextContent('2');
+  await userEvent.keyboard('w');
+  await expect(text).toHaveTextContent('2');
+  await userEvent.keyboard('e');
+  await expect(text).toHaveTextContent('4');
+});
+
+WithScopes.test('withScopes add scopes', async ({ canvas, userEvent }) => {
+  const activeScopes = canvas.getByTitle('active-scopes');
+  const restorableScopes = canvas.getByTitle('restorable-scopes');
+
+  await expect(activeScopes).toHaveTextContent('global | multiply');
+  await expect(restorableScopes).toHaveTextContent('global | multiply');
+  await userEvent.click(canvas.getByRole('button', { name: 'enable something scope' }));
+  await expect(activeScopes).toHaveTextContent('global | multiply | something');
+  await expect(restorableScopes).toHaveTextContent('global | multiply');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'activate count scope' }));
+  await expect(activeScopes).toHaveTextContent('count');
+  await expect(restorableScopes).toHaveTextContent('global | multiply | something');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'restore local scope' }));
+  await expect(activeScopes).toHaveTextContent('global | multiply | something');
+  await expect(restorableScopes).toHaveTextContent('global | multiply | something');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'disable something scope' }));
+  await expect(activeScopes).toHaveTextContent('global | multiply');
+  await expect(restorableScopes).toHaveTextContent('global | multiply | something');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'activate count scope' }));
+  await expect(activeScopes).toHaveTextContent('count');
+  await expect(restorableScopes).toHaveTextContent('global | multiply');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'enable something scope' }));
+  await expect(activeScopes).toHaveTextContent('count | something');
+  await expect(restorableScopes).toHaveTextContent('global | multiply');
+
+  await userEvent.click(canvas.getByRole('button', { name: 'restore local scope' }));
+  await expect(activeScopes).toHaveTextContent('global | multiply');
+  await expect(restorableScopes).toHaveTextContent('global | multiply');
+});

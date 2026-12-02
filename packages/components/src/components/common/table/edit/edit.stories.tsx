@@ -1,4 +1,5 @@
 import preview from '../../../../storybook/preview';
+import { expect, screen, type within } from 'storybook/test';
 import { dataTableHelper } from '@/components/common/table/utils';
 import { flexRender, useTable } from '@tanstack/react-table';
 import { Fragment, useState } from 'react';
@@ -104,3 +105,132 @@ function EditTableDemo() {
 export const Default = meta.story({
   render: () => <EditTableDemo />
 });
+
+Default.test('select', async ({ canvas, userEvent }) => {
+  const select = canvas.getAllByRole('combobox')[0];
+  await expect(select).toHaveTextContent('Success');
+
+  await userEvent.click(requireElement(select));
+  await expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[Enter]');
+  await expect(canvas.getAllByRole('row')[1]).toHaveAttribute('data-state', 'selected');
+  await expect(canvas.getAllByRole('combobox')[0]).toHaveTextContent('Failed');
+});
+
+Default.test('input', async ({ canvas, userEvent }) => {
+  const input = canvas.getAllByRole('textbox')[0];
+  await expect(input).toHaveValue('ken99@yahoo.com');
+
+  await userEvent.click(requireElement(input));
+  await userEvent.keyboard('1');
+  await userEvent.tab();
+  await expect(canvas.getAllByRole('row')[1]).toHaveAttribute('data-state', 'selected');
+  await expect(canvas.getAllByRole('textbox')[0]).toHaveValue('ken99@yahoo.com1');
+});
+
+Default.test('combobox', async ({ canvas, userEvent }) => {
+  const combobox = canvas.getAllByRole('combobox')[1];
+  await expect(combobox).toHaveValue('316');
+
+  await userEvent.click(requireElement(combobox));
+  await expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[Enter]');
+  await expect(canvas.getAllByRole('row')[1]).toHaveAttribute('data-state', 'selected');
+  await expect(canvas.getAllByRole('combobox')[1]).toHaveValue('123');
+});
+
+const setupTable = async (canvas: ReturnType<typeof within>, user: { click: (element: Element) => Promise<void>; keyboard: (keys: string) => Promise<void> }) => {
+  const rows = canvas.getAllByRole('row');
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await user.click(requireElement(rows[1]));
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[2]).toHaveAttribute('data-state', 'unselected');
+  return { rows, user };
+};
+
+const selectRowAndNavigate = async (rows: HTMLElement[], user: { keyboard: (keys: string) => Promise<void> }, colIndex: number) => {
+  // Navigate to the correct column
+  for (let i = 0; i <= colIndex; i++) {
+    await user.keyboard('[Tab]');
+  }
+  const tagName = colIndex === 0 ? 'button' : 'input';
+  await expect(rows[1]?.getElementsByTagName('td')[colIndex]?.getElementsByTagName(tagName)[0]).toHaveFocus();
+
+  // Move down two rows
+  await user.keyboard('[ArrowDown]');
+  await user.keyboard('[ArrowDown]');
+
+  await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[3]?.getElementsByTagName('td')[colIndex]?.getElementsByTagName(tagName)[0]).toHaveFocus();
+
+  // Check jump over disabled select cell
+  await user.keyboard('[ArrowDown]');
+  await user.keyboard('[ArrowDown]');
+  await user.keyboard('[ArrowDown]');
+
+  await expect(rows[8]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[3]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[8]?.getElementsByTagName('td')[colIndex]?.getElementsByTagName(tagName)[0]).toHaveFocus();
+
+  await user.keyboard('[ArrowUp]');
+  await expect(rows[6]).toHaveAttribute('data-state', 'selected');
+  await expect(rows[8]).toHaveAttribute('data-state', 'unselected');
+  await expect(rows[6]?.getElementsByTagName('td')[colIndex]?.getElementsByTagName(tagName)[0]).toHaveFocus();
+};
+
+Default.test('keyboard navigation with arrow for select cell', async ({ canvas, userEvent }) => {
+  const { rows, user } = await setupTable(canvas, userEvent);
+  await selectRowAndNavigate(rows, user, 0);
+});
+
+Default.test('keyboard navigation with arrow for input cell', async ({ canvas, userEvent }) => {
+  const { rows, user } = await setupTable(canvas, userEvent);
+  await selectRowAndNavigate(rows, user, 1);
+});
+
+Default.test('keyboard navigation with arrow for combo cell', async ({ canvas, userEvent }) => {
+  const { rows, user } = await setupTable(canvas, userEvent);
+  await selectRowAndNavigate(rows, user, 2);
+});
+
+Default.test('open select menu with enter and nav with arrow', async ({ canvas, userEvent }) => {
+  const { rows, user } = await setupTable(canvas, userEvent);
+  const select = canvas.getAllByRole('combobox')[0];
+  await expect(select).toHaveTextContent('Success');
+  await user.keyboard('[Tab]');
+  await expect(rows[1]?.getElementsByTagName('td')[0]?.getElementsByTagName('button')[0]).toHaveFocus();
+  await user.keyboard('[Enter]');
+  await expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[Enter]');
+  await expect(rows[1]).toHaveAttribute('data-state', 'selected');
+  await expect(canvas.getAllByRole('combobox')[0]).toHaveTextContent('Failed');
+});
+
+Default.test('open combobox menu with enter and nav with arrow', async ({ canvas, userEvent }) => {
+  const { rows, user } = await setupTable(canvas, userEvent);
+  const combobox = canvas.getAllByRole('combobox')[1];
+  await expect(combobox).toHaveValue('316');
+  await user.keyboard('[Tab]');
+  await user.keyboard('[Tab]');
+  await user.keyboard('[Tab]');
+  await expect(rows[1]?.getElementsByTagName('td')[2]?.getElementsByTagName('input')[0]).toHaveFocus();
+  await user.keyboard('[Enter]');
+  await expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+  await userEvent.keyboard('[ArrowDown]');
+  await userEvent.keyboard('[Enter]');
+  await expect(canvas.getAllByRole('row')[1]).toHaveAttribute('data-state', 'selected');
+  await expect(canvas.getAllByRole('combobox')[1]).toHaveValue('456');
+});
+
+function requireElement(element: HTMLElement | undefined) {
+  if (!element) throw new Error('Expected element to exist');
+  return element;
+}

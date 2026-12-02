@@ -16,6 +16,10 @@ export default defineMain({
 
   docs: {},
 
+  features: {
+    experimentalTestSyntax: true
+  },
+
   core: {
     disableTelemetry: true
   },

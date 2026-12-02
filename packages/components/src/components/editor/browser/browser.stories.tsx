@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, fn, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { BasicCheckbox } from '@/components/common/checkbox/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/common/dialog/dialog';
@@ -194,3 +195,178 @@ export const DialogBrowserWithTitle = meta.story({
     );
   }
 });
+
+Default.test(
+  'apply',
+  {
+    beforeEach: () => {
+      const original = window.alert;
+      window.alert = fn();
+      return () => {
+        window.alert = original;
+      };
+    }
+  },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(requireElement(canvas.getAllByRole('row')[2]));
+    await userEvent.click(canvas.getByRole('button', { name: 'Apply' }));
+    await expect(window.alert).toHaveBeenCalledWith(`Browser 'Roles' apply: Teamleader`);
+  }
+);
+
+Default.test(
+  'double click',
+  {
+    beforeEach: () => {
+      const original = window.alert;
+      window.alert = fn();
+      return () => {
+        window.alert = original;
+      };
+    }
+  },
+  async ({ canvas, userEvent }) => {
+    await userEvent.dblClick(requireElement(canvas.getAllByRole('row')[0]));
+    await expect(window.alert).toHaveBeenCalledWith(`Browser 'Roles' apply: Everybody`);
+  }
+);
+
+Default.test(
+  'apply modifier',
+  {
+    beforeEach: () => {
+      const original = window.alert;
+      window.alert = fn();
+      return () => {
+        window.alert = original;
+      };
+    }
+  },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: 'CMS' }));
+    await userEvent.dblClick(canvas.getByRole('row', { name: 'Emails FOLDER' }));
+    await expect(window.alert).toHaveBeenCalledWith(`Browser 'CMS' apply: <%= ivy.co('Emails') %>`);
+  }
+);
+
+Default.test('info provider', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Info' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('Teamleader');
+
+  await userEvent.click(canvas.getByRole('row', { name: 'Teamleader All teamleaders' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('Teamleader');
+
+  await userEvent.click(canvas.getByRole('tab', { name: 'Attribute' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('');
+
+  await userEvent.click(canvas.getByRole('row', { name: 'out ProcurementRequest' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('out');
+
+  await userEvent.click(canvas.getByRole('tab', { name: 'Roles' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('Teamleader');
+});
+
+Default.test('info provider - more data', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('tab', { name: 'CMS' }));
+  await userEvent.click(canvas.getByRole('button', { name: 'Info' }));
+  await userEvent.click(requireElement(canvas.getAllByRole('button', { name: 'Expand row' })[0]));
+  await userEvent.click(canvas.getByRole('row', { name: 'accepted STRING' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('acceptedde: akzeptierten: accepted');
+});
+
+Default.test('info provider - lazy loaded', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('tab', { name: 'Functions' }));
+  await userEvent.click(canvas.getByRole('button', { name: 'Info' }));
+  await userEvent.click(canvas.getByRole('row', { name: 'wf IWorkflowContext' }));
+  await expect(canvas.getByRole('region')).toHaveTextContent('Loading javaDoc from backend...');
+  await waitFor(async () => expect(canvas.getByRole('region')).toHaveTextContent('wfGets the data from bla... Returns: IWorkflowContext'), {
+    timeout: 3000
+  });
+});
+
+Default.test('header', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole('checkbox', { name: 'You can also render a checkbox in the header' })).toBeVisible();
+  await userEvent.click(canvas.getByRole('tab', { name: 'Attribute' }));
+  await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
+  await expect(canvas.getByText(`Info: Lazy loaded row 'requester (User)'`)).toBeInTheDocument();
+});
+
+Default.test('footer', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole('checkbox', { name: 'You can also render a checkbox in the footer' })).toBeVisible();
+  await userEvent.click(canvas.getByRole('tab', { name: 'Attribute' }));
+  await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
+});
+
+Default.test('filter on different browsers', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('row')).toHaveLength(4);
+  await userEvent.type(canvas.getByRole('textbox'), 'team');
+  await expect(canvas.getAllByRole('row')).toHaveLength(3);
+
+  await userEvent.click(canvas.getByRole('tab', { name: 'Attribute' }));
+  await expect(canvas.getByRole('textbox')).toHaveValue('');
+  await expect(canvas.getAllByRole('row')).toHaveLength(2);
+
+  await userEvent.type(canvas.getByRole('textbox'), 'asdf');
+  await expect(canvas.getAllByRole('row')).toHaveLength(1);
+  await expect(canvas.getAllByRole('row')[0]).toHaveTextContent('No attributes found');
+
+  await userEvent.click(canvas.getByRole('tab', { name: 'Roles' }));
+  await expect(canvas.getByRole('textbox')).toHaveValue('team');
+  await expect(canvas.getAllByRole('row')).toHaveLength(3);
+
+  await userEvent.type(canvas.getByRole('textbox'), 'asdf');
+  await expect(canvas.getAllByRole('row')).toHaveLength(1);
+  await expect(canvas.getAllByRole('row')[0]).toHaveTextContent('No results');
+});
+
+DialogBrowser.test('dialog', async ({ canvas, userEvent }) => {
+  await expect(screen.getByRole('textbox')).toHaveValue('');
+  await userEvent.click(screen.getByRole('button', { name: 'Browser' }));
+  await userEvent.click(requireElement(screen.getAllByRole('row')[2]));
+  await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+  await expect(await canvas.findByRole('textbox')).toHaveValue('Teamleader');
+});
+
+DialogBrowser.test('dialog with initial search', async ({ canvas, userEvent }) => {
+  await userEvent.type(screen.getByRole('textbox'), 'team');
+  await userEvent.click(screen.getByRole('button', { name: 'Browser' }));
+  await expect(screen.getAllByRole('row')).toHaveLength(3);
+
+  await userEvent.dblClick(requireElement(screen.getAllByRole('row')[2]));
+  await expect(await canvas.findByRole('textbox')).toHaveValue('Teamleader');
+});
+
+DialogBrowserWithTitle.test('dialog title', async ({ userEvent }) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Browser' }));
+  await expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Choose a browser...');
+});
+
+DialogBrowser.test(
+  'auto focus works in nested dialog browser',
+  {
+    decorators: [
+      Story => (
+        <Dialog>
+          <DialogTrigger>Open Dialog</DialogTrigger>
+          <DialogContent>
+            <Story />
+          </DialogContent>
+        </Dialog>
+      )
+    ]
+  },
+  async ({ userEvent }) => {
+    await userEvent.click(screen.getByRole('button', { name: 'Open Dialog' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Browser' }));
+    await expect(screen.getByRole('textbox')).toHaveFocus();
+    await userEvent.tab();
+    await userEvent.keyboard('[ArrowDown]');
+    await expect(screen.getByRole('textbox')).not.toHaveFocus();
+  }
+);
+
+function requireElement(element: HTMLElement | undefined) {
+  if (!element) throw new Error('Expected element to exist');
+  return element;
+}

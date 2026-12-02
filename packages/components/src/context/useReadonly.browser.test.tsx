@@ -1,4 +1,4 @@
-import { customRenderHook } from 'test-utils';
+import { customRenderHook } from '@/test-utils/renderHook';
 import { useReadonly } from './useReadonly';
 
 test('off', async () => {

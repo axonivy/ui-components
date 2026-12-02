@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { Flex } from '@/components/common/flex/flex';
 import { insciptionTabsData } from '@/components/common/tabs/inscriptionTabData';
 import { IvyIcons } from '@axonivy/ui-icons';
@@ -45,4 +46,44 @@ export const InscriptionTabs = meta.story({
     const [tab, setTab] = useState('General');
     return <BasicInscriptionTabs value={tab} onChange={setTab} tabs={insciptionTabsData} />;
   }
+});
+
+Default.test('toggle', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Attribute list');
+  const func = canvas.getByRole('tab', { name: /Function/ });
+  await userEvent.click(func);
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Function list');
+
+  const attr = canvas.getByRole('tab', { name: /Attribute/ });
+  await userEvent.click(attr);
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Attribute list');
+});
+
+Default.test('toggled with keyboard', async ({ canvas, userEvent }) => {
+
+  const attr = canvas.getByRole('tab', { name: /Attribute/ });
+  const func = canvas.getByRole('tab', { name: /Function/ });
+
+  await userEvent.tab();
+  await expect(attr).toHaveFocus();
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Attribute list');
+
+  await userEvent.keyboard('[ArrowRight]');
+  await expect(func).toHaveFocus();
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Function list');
+
+  await userEvent.keyboard('[ArrowLeft]');
+  await expect(attr).toHaveFocus();
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Attribute list');
+});
+
+InscriptionTabs.test('toggle basic inscription tabs', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('General Content');
+  const header = canvas.getByRole('tab', { name: 'Header' });
+  await userEvent.click(header);
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Header Content');
+
+  const general = canvas.getByRole('tab', { name: /General/ });
+  await userEvent.click(general);
+  await expect(canvas.getByRole('tabpanel')).toHaveTextContent('General Content');
 });

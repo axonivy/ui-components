@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, fn, screen } from 'storybook/test';
 import { BasicField } from '@/components/common/field/field';
 import { Input } from '@/components/common/input/input';
 import { Message } from './message';
@@ -70,3 +71,44 @@ export const MultiOrSingleLine = meta.story({
   },
   render: props => <Message {...props} />
 });
+
+Default.test('message', async ({ canvas }) => {
+  await expect(canvas.getByRole('paragraph')).not.toHaveAttribute('data-state');
+  await expect(canvas.getByRole('paragraph')).toHaveTextContent('This is a message');
+  await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+});
+
+Default.test('description', { args: { variant: 'description' } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('paragraph')).toHaveAttribute('data-state', 'description');
+});
+
+Default.test('info', { args: { variant: 'info' } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('paragraph')).toHaveAttribute('data-state', 'info');
+});
+
+Default.test('warning', { args: { variant: 'warning' } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('paragraph')).toHaveAttribute('data-state', 'warning');
+});
+
+Default.test('error', { args: { variant: 'error' } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('paragraph')).toHaveAttribute('data-state', 'error');
+});
+
+WithLink.test('link', async ({ canvas }) => {
+  await expect(canvas.getByRole('link')).toHaveTextContent('embedded');
+});
+
+Default.test(
+  'reference shows its tooltip on hover and calls openUrl on click',
+  { args: { reference: { tooltip: 'Open documentation', openUrl: fn() }, variant: 'warning', singleLine: true } },
+  async ({ canvas, userEvent, args }) => {
+    const reference = canvas.getByRole('button', { name: 'Open documentation' });
+    await expect(canvas.getByRole('paragraph')).toContainElement(reference);
+    await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    await userEvent.hover(reference);
+    await expect(await screen.findByRole('tooltip')).toHaveTextContent('Open documentation');
+    await expect(args.reference?.openUrl).not.toHaveBeenCalled();
+    await userEvent.click(reference);
+    await expect(args.reference?.openUrl).toHaveBeenCalledTimes(1);
+  }
+);

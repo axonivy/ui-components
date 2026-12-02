@@ -1,4 +1,5 @@
 import preview from '../../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { Message } from '@/components/common/message/message';
 import { IvyIcons } from '@axonivy/ui-icons';
@@ -44,4 +45,15 @@ export const WithMessages = meta.story({
       </SidebarMessages>
     </>
   )
+});
+
+Default.test('header', { args: { title: 'test', icon: IvyIcons.InfoCircle } }, async ({ canvas }) => {
+  await expect(canvas.getByText('test')).toBeInTheDocument();
+  await expect(canvas.getByRole('button')).toHaveAccessibleName('Help');
+});
+
+WithMessages.test('messages', async ({ canvas }) => {
+  await expect(canvas.getAllByRole('paragraph')).toHaveLength(3);
+  await expect(canvas.getAllByRole('paragraph')[0]).toHaveAttribute('data-state', 'error');
+  await expect(canvas.getAllByRole('paragraph')[0]).toHaveTextContent('Parameter code: Variable');
 });

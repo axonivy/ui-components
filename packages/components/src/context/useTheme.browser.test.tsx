@@ -1,4 +1,5 @@
-import { act, renderHook } from '@testing-library/react';
+import { renderHook } from '@/test-utils/renderHook';
+import { act } from 'react';
 import { ThemeProvider, useTheme } from './useTheme';
 
 afterEach(() => {

@@ -1,4 +1,5 @@
 import preview from '../../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { BasicField } from '@/components/common/field/field';
 import { dataTableHelper, deleteAllSelectedRows } from '@/components/common/table/utils';
@@ -110,4 +111,26 @@ function AddRemoveTableDemo({ enableMultiselect }: { enableMultiselect: boolean 
 
 export const AddRemove = meta.story({
   render: args => <AddRemoveTableDemo enableMultiselect={args.enableMultiselect} />
+});
+
+AddRemove.test('add', async ({ canvas, userEvent }) => {
+  await expect(canvas.getAllByRole('row')).toHaveLength(9);
+  await expect(canvas.queryByRole('button', { name: 'Remove row' })).not.toBeInTheDocument();
+
+  await userEvent.click(canvas.getByRole('button', { name: 'Add row' }));
+  await expect(canvas.getAllByRole('row')).toHaveLength(10);
+});
+
+AddRemove.test('remove', async ({ canvas, userEvent }) => {
+  await expect(canvas.queryByRole('button', { name: 'Remove row' })).not.toBeInTheDocument();
+  const row = canvas.getByRole('row', { name: /Abe.*45/ });
+  await expect(row).toHaveTextContent('Abe45');
+
+  await userEvent.click(row);
+  const removeBtn = canvas.getByRole('button', { name: 'Remove row' });
+  await expect(removeBtn).toBeInTheDocument();
+
+  await userEvent.click(removeBtn);
+  await expect(canvas.getAllByRole('row')).toHaveLength(8);
+  await expect(canvas.getAllByRole('row')[2]).toHaveTextContent('Monserrat44');
 });

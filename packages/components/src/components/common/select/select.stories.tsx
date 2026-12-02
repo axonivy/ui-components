@@ -1,4 +1,6 @@
 import preview from '../../../storybook/preview';
+import { expect, screen, waitFor } from 'storybook/test';
+import { ReadonlyProvider } from '@/context/useReadonly';
 import { BasicField } from '@/components/common/field/field';
 import { useState } from 'react';
 import {
@@ -155,4 +157,91 @@ export const Scrollable = meta.story({
       </Select>
     </BasicField>
   )
+});
+
+Default.test('select', async ({ canvas, userEvent }) => {
+  const input = canvas.getByRole('combobox');
+  await expect(input).toHaveTextContent('Select a fruit');
+  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+  await userEvent.click(input);
+  await waitFor(async () => {
+    await expect(screen.getByRole('listbox')).toBeVisible();
+  });
+  await expect(screen.getByRole('group')).toHaveTextContent('Fruits');
+  await expect(screen.getAllByRole('option')).toHaveLength(5);
+
+  await userEvent.keyboard('[Enter]');
+  await expect(input).toHaveTextContent('Apple');
+});
+
+Default.test('select can be handled with keyboard', async ({ canvas, userEvent }) => {
+  const select = canvas.getByRole('combobox');
+  await userEvent.keyboard('[Tab]');
+  await expect(select).toHaveFocus();
+  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+  await userEvent.keyboard('[Enter]');
+  await expect(screen.getByRole('listbox')).toBeInTheDocument();
+  await userEvent.keyboard('[Enter]');
+  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await userEvent.keyboard('[Space]');
+  await expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+  const option1 = screen.getByRole('option', { name: 'Apple' });
+  const option2 = screen.getByRole('option', { name: 'Banana' });
+  await expect(option1).toHaveAttribute('data-state', 'checked');
+  await expect(option2).toHaveAttribute('data-state', 'unchecked');
+  await expect(option1).toHaveAttribute('data-highlighted');
+  await expect(option2).not.toHaveAttribute('data-highlighted');
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(option1).not.toHaveAttribute('data-highlighted');
+  await expect(option2).toHaveAttribute('data-highlighted');
+
+  await userEvent.keyboard('[Enter]');
+  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await expect(select).toHaveTextContent('Banana');
+});
+
+UnknownValue.test('unknown value', async ({ canvas, userEvent }) => {
+  const input = canvas.getByRole('combobox');
+  await expect(input).toHaveTextContent('grapes');
+
+  await userEvent.click(input);
+  await expect(screen.getAllByRole('option')).toHaveLength(3);
+});
+
+EmptyValue.test('empty value', async ({ canvas, userEvent }) => {
+  const input = canvas.getByRole('combobox');
+  await expect(input).toHaveTextContent('Placeholder');
+
+  await userEvent.click(input);
+  await expect(screen.getAllByRole('option')).toHaveLength(2);
+
+  await userEvent.keyboard('[Enter]');
+  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await expect(input).toHaveTextContent('Apple');
+
+  await userEvent.click(input);
+  await expect(screen.getAllByRole('option')).toHaveLength(3);
+});
+
+Default.test(
+  'readonly mode',
+  {
+    decorators: [
+      Story => (
+        <ReadonlyProvider readonly>
+          <Story />
+        </ReadonlyProvider>
+      )
+    ]
+  },
+  async ({ canvas }) => {
+    await expect(canvas.getByRole('combobox')).toBeDisabled();
+  }
+);
+
+Default.test('disabled mode', { args: { disabled: true } }, async ({ canvas }) => {
+  await expect(canvas.getByRole('combobox')).toBeDisabled();
 });

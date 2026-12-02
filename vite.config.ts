@@ -16,6 +16,7 @@ export default defineConfig({
     include: ['@vanilla-extract/recipes/createRuntimeFn']
   },
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@axonivy/ui-components/lib': resolve(import.meta.dirname, './packages/components/lib'),
       '@axonivy/ui-components': resolve(import.meta.dirname, './packages/components/src'),
@@ -27,6 +28,19 @@ export default defineConfig({
       'packages/*/vite.config.ts',
       {
         extends: true,
+        test: {
+          name: 'component-hooks',
+          include: ['packages/components/src/**/*.browser.test.ts?(x)'],
+          globals: true,
+          setupFiles: ['packages/components/src/test-utils/browserSetup.ts'],
+          browser: { enabled: true, headless: true, provider: playwright({}), instances: [{ browser: 'chromium' }] }
+        }
+      },
+      {
+        extends: true,
+        optimizeDeps: {
+          entries: ['.storybook/preview.tsx', 'packages/{components,graph}/src/**/*.stories.tsx']
+        },
         plugins: [
           storybookTest({
             configDir: path.join(dirname, '.storybook')
@@ -34,6 +48,7 @@ export default defineConfig({
         ],
         test: {
           name: 'storybook',
+          exclude: ['**/node_modules/**'],
           browser: {
             enabled: true,
             headless: true,

@@ -28,12 +28,8 @@ export default defineConfig({
   test: {
     name: 'components',
     include: ['src/**/*.test.ts?(x)'],
-    alias: {
-      'test-utils': resolve(import.meta.dirname, 'src/test-utils/test-utils.tsx')
-    },
+    exclude: ['**/node_modules/**', '**/*.browser.test.ts?(x)'],
     globals: true,
-    environment: 'happy-dom',
-    setupFiles: ['src/test-utils/setupTests.tsx'],
     css: false
   }
 });
