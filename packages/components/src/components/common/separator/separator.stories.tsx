@@ -1,16 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../storybook/preview';
 import { Separator } from './separator';
 
-const meta: Meta<typeof Separator> = {
+const meta = preview.meta({
   title: 'Common/Separator',
   component: Separator
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Separator>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <div style={{ width: '100%', maxWidth: 300, margin: '0 15px' }}>
       <div style={{ fontWeight: 500 }}>Radix Primitives</div>
@@ -25,4 +21,4 @@ export const Default: Story = {
       </div>
     </div>
   )
-};
+});

@@ -1,19 +1,15 @@
+import preview from '../../../storybook/preview';
 import { Badge } from '@/components/common/badge/badge';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof Badge> = {
+const meta = preview.meta({
   title: 'Common/Badge',
   component: Badge
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Badge>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Flex direction='column' gap={2} alignItems='center'>
       <Flex direction='row' gap={2} alignItems='center'>
@@ -54,4 +50,4 @@ export const Default: Story = {
       </Flex>
     </Flex>
   )
-};
+});

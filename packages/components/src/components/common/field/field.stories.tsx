@@ -1,10 +1,10 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Input } from '@/components/common/input/input';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BasicField, Field } from './field';
+import { BasicField, Field, type BasicFieldProps } from './field';
 
-const meta: Meta<typeof BasicField> = {
+const meta = preview.type<{ args: BasicFieldProps }>().meta({
   title: 'Common/Field',
   component: Field,
   argTypes: {
@@ -14,32 +14,28 @@ const meta: Meta<typeof BasicField> = {
   args: {
     label: 'Name'
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BasicField>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => (
     <BasicField {...props}>
       <Input />
     </BasicField>
   )
-};
+});
 
-export const WithMessage: Story = {
+export const WithMessage = meta.story({
   render: props => (
-    <BasicField label='Name' message={{ message: 'this is a warning', variant: 'warning' }} {...props}>
+    <BasicField message={{ message: 'this is a warning', variant: 'warning' }} {...props} label='Name'>
       <Input />
     </BasicField>
   )
-};
+});
 
-export const WithControl: Story = {
+export const WithControl = meta.story({
   render: props => (
-    <BasicField label='Name' control={<Button icon={IvyIcons.Trash} aria-label='Remove row' onClick={() => alert('remove')} />} {...props}>
+    <BasicField control={<Button icon={IvyIcons.Trash} aria-label='Remove row' onClick={() => alert('remove')} />} {...props} label='Name'>
       <Input />
     </BasicField>
   )
-};
+});

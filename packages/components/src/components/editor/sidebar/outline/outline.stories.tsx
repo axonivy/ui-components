@@ -1,8 +1,8 @@
+import preview from '../../../../storybook/preview';
 import { outlineData } from '@/components/editor/sidebar/outline/data';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Outline } from './outline';
+import { Outline, type OutlineProps } from './outline';
 
-const meta: Meta<typeof Outline> = {
+const meta = preview.type<{ args: OutlineProps }>().meta({
   title: 'Editor/Sidebar/Outline',
   component: Outline,
   argTypes: {
@@ -14,12 +14,8 @@ const meta: Meta<typeof Outline> = {
   args: {
     selection: ''
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Outline>;
-
-export const Default: Story = {
-  render: props => <Outline {...props} outline={outlineData} />
-};
+export const Default = meta.story({
+  render: (props: OutlineProps) => <Outline {...props} outline={outlineData} />
+} as never);

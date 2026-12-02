@@ -1,10 +1,10 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../packages/**/src/**/*.mdx', '../packages/**/src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
 
   addons: [getAbsolutePath('@storybook/addon-links'), getAbsolutePath('@storybook/addon-docs'), getAbsolutePath('@storybook/addon-vitest')],
@@ -23,8 +23,7 @@ const config: StorybookConfig = {
   typescript: {
     reactDocgen: 'react-docgen'
   }
-};
-export default config;
+});
 
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));

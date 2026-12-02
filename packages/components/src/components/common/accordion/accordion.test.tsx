@@ -1,10 +1,9 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Controls, Default, State } from './accordion.stories';
+import { Controls, Default, State } from './accordion.stories';
 
-const Accordion = composeStory(Default, Meta);
-const StateAccordion = composeStory(State, Meta);
-const ControlAccordion = composeStory(Controls, Meta);
+const Accordion = Default.Component;
+const StateAccordion = State.Component;
+const ControlAccordion = Controls.Component;
 
 test('open', async () => {
   userEvent.setup();

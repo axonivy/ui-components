@@ -1,9 +1,9 @@
+import preview from '../../../storybook/preview';
 import { Field } from '@/components/common/field/field';
 import { Label } from '@/components/common/label/label';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RadioGroup, RadioGroupItem } from './radio';
 
-const meta: Meta<typeof RadioGroup> = {
+const meta = preview.meta({
   title: 'Common/RadioGroup',
   component: RadioGroup,
   argTypes: {
@@ -13,13 +13,9 @@ const meta: Meta<typeof RadioGroup> = {
     disabled: false,
     orientation: 'horizontal'
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof RadioGroup>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => (
     <RadioGroup defaultValue='option-one' {...props}>
       <Field direction='row' alignItems='center' gap={2}>
@@ -36,4 +32,4 @@ export const Default: Story = {
       </Field>
     </RadioGroup>
   )
-};
+});

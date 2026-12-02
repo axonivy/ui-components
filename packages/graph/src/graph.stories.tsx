@@ -1,20 +1,16 @@
+import preview from './storybook/preview';
 import { Button } from '@axonivy/ui-components';
 import '@axonivy/ui-components/lib/components.css';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { dataClasses, type DataClass, type Field } from './data';
 import { Graph, type NodeData } from './graph';
 
-const meta: Meta<typeof Graph> = {
+const meta = preview.meta({
   title: 'View/Graph',
   component: Graph
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Graph>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => {
     const transformedDataClasses: NodeData[] = mapDataClassesToNodeData(dataClasses);
     return (
@@ -28,7 +24,7 @@ export const Default: Story = {
       />
     );
   }
-};
+});
 const mapDataClassesToNodeData = (dataClasses: DataClass[]): NodeData[] => {
   return dataClasses.map(dataClass => ({
     id: dataClass.id,

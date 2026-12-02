@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { FilterResizeSortTable } from './header.stories';
+import { FilterResizeSortTable } from './header.stories';
 
-const Table = composeStory(FilterResizeSortTable, Meta);
+const Table = FilterResizeSortTable.Component;
 
 test('filter', async () => {
   customRender(<Table />);

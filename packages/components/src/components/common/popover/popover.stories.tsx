@@ -1,18 +1,14 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Popover, PopoverArrow, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
 
-const meta: Meta<typeof Popover> = {
+const meta = preview.meta({
   title: 'Common/Popover',
   component: Popover
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Popover>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Popover>
       <PopoverTrigger asChild>
@@ -25,9 +21,9 @@ export const Default: Story = {
       </PopoverContent>
     </Popover>
   )
-};
+});
 
-export const WithClose: Story = {
+export const WithClose = meta.story({
   render: () => (
     <Popover>
       <PopoverTrigger asChild>
@@ -43,9 +39,9 @@ export const WithClose: Story = {
       </PopoverContent>
     </Popover>
   )
-};
+});
 
-export const WithContainer: Story = {
+export const WithContainer = meta.story({
   render: () => (
     <Popover>
       <PopoverTrigger asChild>
@@ -61,4 +57,4 @@ export const WithContainer: Story = {
       </PopoverContent>
     </Popover>
   )
-};
+});

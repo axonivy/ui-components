@@ -1,9 +1,8 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen } from 'test-utils';
-import Meta, { WithControl, WithMessage } from './field.stories';
+import { WithControl, WithMessage } from './field.stories';
 
-const ControlField = composeStory(WithControl, Meta);
-const MessageField = composeStory(WithMessage, Meta);
+const ControlField = WithControl.Component;
+const MessageField = WithMessage.Component;
 
 test('control', () => {
   customRender(<ControlField />);

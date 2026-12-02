@@ -1,18 +1,14 @@
+import preview from '../../../storybook/preview';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button/button';
 import { IvyIcon } from '../icon/icon';
 import { Toaster, toast } from './toaster';
 
-const meta: Meta<typeof Toaster> = {
+const meta = preview.meta({
   title: 'Common/Toaster',
   component: Toaster
-};
-
-export default meta;
-
-type Story = StoryObj<typeof Toaster>;
+});
 
 const promise = (): Promise<{ name: string }> =>
   new Promise((resolve, reject) =>
@@ -25,7 +21,7 @@ const promise = (): Promise<{ name: string }> =>
     }, 2000)
   );
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (props, { globals }) => (
     <Flex direction='column' gap={2}>
       <Flex direction='row' gap={2}>
@@ -90,4 +86,4 @@ export const Default: Story = {
       <Toaster {...props} theme={globals.theme} />
     </Flex>
   )
-};
+});

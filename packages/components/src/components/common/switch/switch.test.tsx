@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default } from './switch.stories';
+import { Default } from './switch.stories';
 
-const Switch = composeStory(Default, Meta);
+const Switch = Default.Component;
 
 test('toggle', async () => {
   customRender(<Switch />);

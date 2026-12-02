@@ -1,10 +1,9 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, WithExtendedItem, WithFieldset } from './combobox.stories';
+import { Default, WithExtendedItem, WithFieldset } from './combobox.stories';
 
-const Combobox = composeStory(Default, Meta);
-const CustomItemCombobox = composeStory(WithExtendedItem, Meta);
-const LabelCombobox = composeStory(WithFieldset, Meta);
+const Combobox = Default.Component;
+const CustomItemCombobox = WithExtendedItem.Component;
+const LabelCombobox = WithFieldset.Component;
 
 test('open / close', async () => {
   customRender(<Combobox />);

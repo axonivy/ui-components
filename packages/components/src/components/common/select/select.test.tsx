@@ -1,10 +1,9 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, EmptyValue, UnknownValue } from './select.stories';
+import { Default, EmptyValue, UnknownValue } from './select.stories';
 
-const Select = composeStory(Default, Meta);
-const UnknownSelect = composeStory(UnknownValue, Meta);
-const EmptySelect = composeStory(EmptyValue, Meta);
+const Select = Default.Component;
+const UnknownSelect = UnknownValue.Component;
+const EmptySelect = EmptyValue.Component;
 
 test('select', async () => {
   customRender(<Select />);

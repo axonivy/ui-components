@@ -1,9 +1,9 @@
+import preview from '../../../storybook/preview';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './button';
 
-const meta: Meta<typeof Button> = {
+const meta = preview.meta({
   title: 'Common/Button',
   component: Button,
   argTypes: {
@@ -19,27 +19,23 @@ const meta: Meta<typeof Button> = {
     toggle: false,
     spin: false
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Button>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     variant: 'outline'
   },
   render: props => <Button {...props}>Click</Button>
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   args: {
     icon: IvyIcons.Home
   },
   render: props => <Button {...props}>Home</Button>
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   args: {
     icon: IvyIcons.Spinner,
     spin: true,
@@ -47,21 +43,21 @@ export const Loading: Story = {
     variant: 'primary'
   },
   render: props => <Button {...props}>Loading</Button>
-};
+});
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   args: {
     icon: IvyIcons.Home,
     size: undefined
   },
   render: props => <Button {...props} />
-};
+});
 
-export const Group: Story = {
+export const Group = meta.story({
   render: props => (
     <Flex direction='row' gap={1}>
       <Button {...props} icon={IvyIcons.Selector} />
       <Button {...props} icon={IvyIcons.MultiSelection} />
     </Flex>
   )
-};
+});

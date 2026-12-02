@@ -1,3 +1,4 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { PanelMessage } from '@/components/common/panelMessage/panelMessage';
@@ -6,16 +7,13 @@ import { SidebarHeader } from '@/components/editor/sidebar/header/header';
 import { outlineData } from '@/components/editor/sidebar/outline/data';
 import { Outline } from '@/components/editor/sidebar/outline/outline';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta } from '@storybook/react-vite';
 import { useState } from 'react';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Editor/Sidebar'
-};
+});
 
-export default meta;
-
-export const Default = () => {
+export const Default = meta.story(() => {
   const [outline, setOutline] = useState(false);
   const [element, setElement] = useState<string>();
   return (
@@ -31,4 +29,4 @@ export const Default = () => {
       )}
     </Flex>
   );
-};
+});

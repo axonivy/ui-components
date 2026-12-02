@@ -1,11 +1,10 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, Password, Search, WithLabel } from './input.stories';
+import { Default, Password, Search, WithLabel } from './input.stories';
 
-const Input = composeStory(Default, Meta);
-const LabelInput = composeStory(WithLabel, Meta);
-const SearchInput = composeStory(Search, Meta);
-const PasswordInput = composeStory(Password, Meta);
+const Input = Default.Component;
+const LabelInput = WithLabel.Component;
+const SearchInput = Search.Component;
+const PasswordInput = Password.Component;
 
 test('by label', async () => {
   customRender(<LabelInput />);

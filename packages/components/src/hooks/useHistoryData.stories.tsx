@@ -1,18 +1,16 @@
+import preview from '../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { useHistoryData } from './useHistoryData';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Hooks/useHistoryData',
   tags: ['autodocs']
-};
+});
 
-export default meta;
-
-export const Default: StoryObj = {
+export const Default = meta.story({
   render: () => {
     const [count, setCount] = useState(0);
     const [logs, setLogs] = useState<string[]>([]);
@@ -62,4 +60,4 @@ export const Default: StoryObj = {
       </Flex>
     );
   }
-};
+});

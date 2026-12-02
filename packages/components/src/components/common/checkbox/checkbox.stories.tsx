@@ -1,19 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BasicCheckbox, Checkbox } from './checkbox';
+import preview from '../../../storybook/preview';
+import { BasicCheckbox, Checkbox, type BasicCheckboxProps } from './checkbox';
 
-const meta: Meta<typeof BasicCheckbox> = {
+const meta = preview.type<{ args: BasicCheckboxProps }>().meta({
   title: 'Common/Checkbox',
   component: Checkbox,
   args: {
     label: 'Accept terms and conditions',
     disabled: false
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BasicCheckbox>;
-
-export const Default: Story = {
-  render: ({ ...props }) => <BasicCheckbox {...props} />
-};
+export const Default = meta.story({
+  render: props => <BasicCheckbox {...props} />
+});

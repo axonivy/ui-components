@@ -1,22 +1,18 @@
+import preview from '../../../storybook/preview';
 import { BasicField } from '@/components/common/field/field';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { vars } from '@/styles/theme.css';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Combobox, type ComboboxOption } from './combobox';
 
-const meta: Meta<typeof Combobox> = {
+const meta = preview.meta({
   title: 'Common/Combobox',
   component: Combobox,
   args: {
     disabled: false
   }
-};
-
-export default meta;
-
-type Story = StoryObj<typeof Combobox>;
+});
 
 const languages = [
   { label: 'English', value: 'en', icon: IvyIcons.Receive, info: 'this is additional info' },
@@ -33,9 +29,9 @@ const languages = [
   { label: 'Swedish', value: 'sv' }
 ];
 
-export const Default: Story = {
-  render: ({ disabled }) => <Combobox value='' onChange={() => {}} options={languages} disabled={disabled} />
-};
+export const Default = meta.type<{ args: { disabled: boolean } }>().story({
+  render: ({ disabled }: { disabled: boolean }) => <Combobox value='' onChange={() => {}} options={languages} disabled={disabled} />
+} as never);
 
 type ExtendedComboboxOption = ComboboxOption & {
   label: string;
@@ -43,8 +39,8 @@ type ExtendedComboboxOption = ComboboxOption & {
   icon?: IvyIcons;
 };
 
-export const WithExtendedItem: Story = {
-  render: ({ disabled }) => {
+export const WithExtendedItem = meta.type<{ args: { disabled: boolean } }>().story({
+  render: ({ disabled }: { disabled: boolean }) => {
     const extendedOptionFilter = ({ value, label, info }: ExtendedComboboxOption, input?: string) => {
       if (!input) {
         return true;
@@ -64,7 +60,7 @@ export const WithExtendedItem: Story = {
       />
     );
   }
-};
+} as never);
 
 const ExtendedComboboxItem = ({ icon, label, info }: ExtendedComboboxOption) => (
   <Flex gap={1} alignItems='center'>
@@ -74,10 +70,10 @@ const ExtendedComboboxItem = ({ icon, label, info }: ExtendedComboboxOption) => 
   </Flex>
 );
 
-export const WithFieldset: Story = {
-  render: ({ disabled }) => (
+export const WithFieldset = meta.type<{ args: { disabled: boolean } }>().story({
+  render: ({ disabled }: { disabled: boolean }) => (
     <BasicField label='Many entries' message={{ message: 'this is a warning', variant: 'warning' }}>
       <Combobox value='' onChange={() => {}} options={[...languages, ...languages]} disabled={disabled} />
     </BasicField>
   )
-};
+} as never);

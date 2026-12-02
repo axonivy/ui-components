@@ -1,15 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../storybook/preview';
 import { Flex } from '../flex/flex';
 import { Skeleton } from './skeleton';
 
-const meta: Meta<typeof Skeleton> = {
+const meta = preview.meta({
   title: 'Common/Skeleton',
   component: Skeleton
-};
+});
 
-export default meta;
-
-export const Default: StoryObj<typeof Skeleton> = {
+export const Default = meta.story({
   render: props => (
     <Flex direction='column' gap={3}>
       <Skeleton {...props} style={{ height: 125, width: 250, borderRadius: 10 }} />
@@ -19,4 +17,4 @@ export const Default: StoryObj<typeof Skeleton> = {
       </Flex>
     </Flex>
   )
-};
+});

@@ -1,10 +1,9 @@
-import { composeStory } from '@storybook/react-vite';
 import { render, screen, userEvent } from 'test-utils';
-import Meta, { CustomPalette, Default, PopoverPalette } from './palette.stories';
+import { CustomPalette, Default, PopoverPalette } from './palette.stories';
 
-const Palette = composeStory(Default, Meta);
-const Custom = composeStory(CustomPalette, Meta);
-const Popover = composeStory(PopoverPalette, Meta);
+const Palette = Default.Component;
+const Custom = CustomPalette.Component;
+const Popover = PopoverPalette.Component;
 
 global.alert = vi.fn();
 

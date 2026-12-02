@@ -1,8 +1,8 @@
+import preview from '../../../../storybook/preview';
 import { Flex } from '@/components/common/flex/flex';
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@/components/common/popover/popover';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import {
   BasicPalette,
@@ -15,12 +15,10 @@ import {
   type PaletteItemProps
 } from './palette';
 
-const meta: Meta<typeof Palette> = {
+const meta = preview.meta({
   title: 'Editor/Toolbar/Palette',
   component: Palette
-};
-
-export default meta;
+});
 
 const sections: PaletteConfig['sections'] = {
   'Workflow Activities': [
@@ -37,9 +35,9 @@ const sections: PaletteConfig['sections'] = {
   'BPMN Activities': [{ name: 'Generic', description: 'Generic', icon: IvyIcons.CallOutline }]
 };
 
-export const Default = () => (
+export const Default = meta.story(() => (
   <BasicPalette sections={sections} options={{ searchPlaceholder: 'Search and click on an element', emptyMessage: 'No elements found' }} />
-);
+));
 
 type CustomPaletteItemConfig = PaletteItemConfig & {
   svgIcon: ReactNode;
@@ -69,7 +67,7 @@ const customSections: PaletteConfig<CustomPaletteItemConfig>['sections'] = {
   Text: [{ name: 'Text', description: 'Text', svgIcon: '' }]
 };
 
-export const CustomPalette = () => (
+export const CustomPalette = meta.story(() => (
   <Palette
     sections={customSections}
     options={{
@@ -83,7 +81,7 @@ export const CustomPalette = () => (
       </PaletteSection>
     )}
   </Palette>
-);
+));
 
 const CustomPaletteItem = ({ name, description, svgIcon, classNames }: PaletteItemProps<CustomPaletteItemConfig>) => (
   <button className={cn(classNames.paletteItem, 'ui-palette-item')} title={description} style={{ cursor: 'grab' }} draggable={true}>
@@ -96,7 +94,7 @@ const CustomPaletteItem = ({ name, description, svgIcon, classNames }: PaletteIt
   </button>
 );
 
-export const PopoverPalette = () => (
+export const PopoverPalette = meta.story(() => (
   <Flex gap={3}>
     <Popover>
       <PaletteButtonLabel label='Default Palette'>
@@ -106,7 +104,7 @@ export const PopoverPalette = () => (
       </PaletteButtonLabel>
       <PopoverContent sideOffset={7} collisionPadding={10}>
         <PopoverArrow />
-        <Default />
+        <Default.Component />
       </PopoverContent>
     </Popover>
     <Popover>
@@ -117,8 +115,8 @@ export const PopoverPalette = () => (
       </PaletteButtonLabel>
       <PopoverContent sideOffset={7} collisionPadding={10}>
         <PopoverArrow />
-        <CustomPalette />
+        <CustomPalette.Component />
       </PopoverContent>
     </Popover>
   </Flex>
-);
+));

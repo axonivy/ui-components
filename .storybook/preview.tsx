@@ -1,11 +1,13 @@
 import '@axonivy/ui-icons/src-gen/ivy-icons.css';
-import type { Preview } from '@storybook/react-vite';
+import { definePreview } from '@storybook/react-vite';
 import { ReadonlyProvider } from '../packages/components/src/context/useReadonly';
 import '../packages/components/src/styles/global.css';
 import '../packages/components/src/styles/globals.css';
 import './preview.css';
+import addonLinks from '@storybook/addon-links';
+import addonDocs from '@storybook/addon-docs';
 
-const preview: Preview = {
+export default definePreview({
   parameters: {
     controls: {
       exclude: ['asChild', 'className']
@@ -16,7 +18,6 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       description: 'Global theme for components',
-      defaultValue: 'light',
       toolbar: {
         title: 'Theme',
         icon: 'circlehollow',
@@ -27,7 +28,6 @@ const preview: Preview = {
       }
     },
     readonly: {
-      defaultValue: 'false',
       toolbar: {
         icon: 'unlock',
         items: [
@@ -51,7 +51,7 @@ const preview: Preview = {
     }
   ],
 
-  tags: ['autodocs']
-};
-
-export default preview;
+  tags: ['autodocs'],
+  initialGlobals: { theme: 'light', readonly: 'false' },
+  addons: [addonLinks(), addonDocs()]
+});

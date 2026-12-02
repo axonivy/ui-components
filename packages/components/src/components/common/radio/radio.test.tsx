@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default } from './radio.stories';
+import { Default } from './radio.stories';
 
-const Radio = composeStory(Default, Meta);
+const Radio = Default.Component;
 
 test('toggle', async () => {
   customRender(<Radio />);

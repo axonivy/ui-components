@@ -1,12 +1,11 @@
-import { composeStory } from '@storybook/react-vite';
 import { act } from 'react';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, Global, Scoped, WithScopes } from '../hooks/hotkey.stories';
+import { Default, Global, Scoped, WithScopes } from '../hooks/hotkey.stories';
 
-const Hotkey = composeStory(Default, Meta);
-const GlobalHotkey = composeStory(Global, Meta);
-const ScopedHotkey = composeStory(Scoped, Meta);
-const WithScopesHotkey = composeStory(WithScopes, Meta);
+const Hotkey = Default.Component;
+const GlobalHotkey = Global.Component;
+const ScopedHotkey = Scoped.Component;
+const WithScopesHotkey = WithScopes.Component;
 
 test('hotkey', async () => {
   userEvent.setup();

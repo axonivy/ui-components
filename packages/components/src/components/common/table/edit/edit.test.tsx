@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default } from './edit.stories';
+import { Default } from './edit.stories';
 
-const Table = composeStory(Default, Meta);
+const Table = Default.Component;
 
 test('select', async () => {
   customRender(<Table />);

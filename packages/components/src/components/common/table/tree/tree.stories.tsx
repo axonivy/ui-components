@@ -1,24 +1,20 @@
+import preview from '../../../../storybook/preview';
 import { Flex } from '@/components/common/flex/flex';
 import { ExpandableHeader, TableGlobalFilter, TableResizableHeader } from '@/components/common/table/header/header';
 import { useTableKeyHandler } from '@/components/common/table/hooks/hooks';
 import { SelectRow } from '@/components/common/table/row/row';
 import { dataTreeHelper, type DataTableFeatures } from '@/components/common/table/utils';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { flexRender, useTable, type Table as ReactTable, type Row } from '@tanstack/react-table';
 import { useState } from 'react';
 import { Table, TableBody, TableCell, TableRow } from '../table';
 import { treeData, type Variable } from './data';
 import { ExpandableCell } from './tree';
 
-const meta: Meta<typeof Table> = {
+const meta = preview.meta({
   title: 'Common/Table/Tree',
   component: Table
-};
-
-export default meta;
-
-type Story = StoryObj<typeof Table>;
+});
 
 const TreeTableDemo = ({ table }: { table: ReactTable<DataTableFeatures, Variable> }) => (
   <Table>
@@ -37,7 +33,7 @@ const TreeTableDemo = ({ table }: { table: ReactTable<DataTableFeatures, Variabl
 
 const { columnHelper, tableOptions } = dataTreeHelper<Variable>();
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => {
     const columns = columnHelper.columns([
       columnHelper.accessor('name', {
@@ -57,9 +53,9 @@ export const Default: Story = {
     });
     return <TreeTableDemo table={table} />;
   }
-};
+});
 
-export const CustomValue: Story = {
+export const CustomValue = meta.story({
   render: () => {
     const columns = columnHelper.columns([
       columnHelper.accessor('name', {
@@ -87,9 +83,9 @@ export const CustomValue: Story = {
     });
     return <TreeTableDemo table={table} />;
   }
-};
+});
 
-export const Lazy: Story = {
+export const Lazy = meta.story({
   render: () => {
     const [data, setData] = useState<Array<Variable>>([
       ...treeData,
@@ -144,9 +140,9 @@ export const Lazy: Story = {
 
     return <TreeTableDemo table={table} />;
   }
-};
+});
 
-export const Search: Story = {
+export const Search = meta.story({
   render: () => {
     const columns = columnHelper.columns([
       columnHelper.accessor('name', {
@@ -173,9 +169,9 @@ export const Search: Story = {
       </Flex>
     );
   }
-};
+});
 
-export const Select: Story = {
+export const Select = meta.story({
   render: () => {
     const columns = columnHelper.columns([
       columnHelper.accessor('name', {
@@ -214,4 +210,4 @@ export const Select: Story = {
       </Flex>
     );
   }
-};
+});

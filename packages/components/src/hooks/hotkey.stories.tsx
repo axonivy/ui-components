@@ -1,18 +1,16 @@
+import preview from '../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { hotkeyText } from '@/utils/hotkey';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { HotkeysProvider, useHotkeys, useHotkeysContext } from 'react-hotkeys-hook';
 import { redoHotkey, undoHotkey, useHotkeyLocalScopes, useRedoHotkey, useUndoHotkey } from './hotkey';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Hooks/Hotkey'
-};
+});
 
-export default meta;
-
-export const Default: StoryObj = {
+export const Default = meta.story({
   render: () => {
     const [count, setCount] = useState(0);
     useHotkeys('mod+alt+n', () => setCount(prevCount => prevCount + 1));
@@ -24,9 +22,9 @@ export const Default: StoryObj = {
       </span>
     );
   }
-};
+});
 
-export const UndoRedo: StoryObj = {
+export const UndoRedo = meta.story({
   render: () => {
     const [undoCount, setUndoCount] = useState(0);
     const [redoCount, setRedoCount] = useState(0);
@@ -47,9 +45,9 @@ export const UndoRedo: StoryObj = {
       </>
     );
   }
-};
+});
 
-export const Scoped: StoryObj = {
+export const Scoped = meta.story({
   render: () => {
     const [count, setCount] = useState(0);
     const ref = useHotkeys<HTMLDivElement>('c', () => setCount(prevCount => prevCount + 1));
@@ -61,9 +59,9 @@ export const Scoped: StoryObj = {
       </div>
     );
   }
-};
+});
 
-export const Global: StoryObj = {
+export const Global = meta.story({
   render: () => {
     const [count, setCount] = useState(0);
     useHotkeys('q', () => setCount(prevCount => prevCount + 1));
@@ -78,9 +76,9 @@ export const Global: StoryObj = {
       </>
     );
   }
-};
+});
 
-export const WithScopes: StoryObj = {
+export const WithScopes = meta.story({
   render: () => {
     return (
       <HotkeysProvider initiallyActiveScopes={['global', 'multiply']}>
@@ -88,7 +86,7 @@ export const WithScopes: StoryObj = {
       </HotkeysProvider>
     );
   }
-};
+});
 
 const Comp = () => {
   const [count, setCount] = useState(1);

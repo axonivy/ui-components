@@ -1,9 +1,8 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, WithFieldset } from './textarea.stories';
+import { Default, WithFieldset } from './textarea.stories';
 
-const Textarea = composeStory(Default, Meta);
-const LabelTextarea = composeStory(WithFieldset, Meta);
+const Textarea = Default.Component;
+const LabelTextarea = WithFieldset.Component;
 
 test('by label', async () => {
   customRender(<LabelTextarea />);

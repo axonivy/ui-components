@@ -1,8 +1,8 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { IvyIcons } from '@axonivy/ui-icons';
 import type { DropdownMenuCheckboxItemProps } from '@radix-ui/react-dropdown-menu';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
   DropdownMenu,
@@ -22,16 +22,12 @@ import {
   DropdownMenuTrigger
 } from './dropdownmenu';
 
-const meta: Meta<typeof DropdownMenu> = {
+const meta = preview.meta({
   title: 'Common/DropdownMenu',
   component: DropdownMenu
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof DropdownMenu>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => {
     const [showStatusBar, setShowStatusBar] = useState<Checked>(true);
     const [position, setPosition] = useState('bottom');
@@ -123,11 +119,11 @@ export const Default: Story = {
       </DropdownMenu>
     );
   }
-};
+});
 
 type Checked = DropdownMenuCheckboxItemProps['checked'];
 
-export const Checkboxes: Story = {
+export const Checkboxes = meta.story({
   render: props => {
     const [showStatusBar, setShowStatusBar] = useState<Checked>(true);
     const [showActivityBar, setShowActivityBar] = useState<Checked>(false);
@@ -153,9 +149,9 @@ export const Checkboxes: Story = {
       </DropdownMenu>
     );
   }
-};
+});
 
-export const RadioGroup: Story = {
+export const RadioGroup = meta.story({
   render: props => {
     const [position, setPosition] = useState('bottom');
     return (
@@ -175,4 +171,4 @@ export const RadioGroup: Story = {
       </DropdownMenu>
     );
   }
-};
+});
