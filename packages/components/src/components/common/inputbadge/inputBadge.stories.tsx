@@ -1,5 +1,5 @@
+import preview from '../../../storybook/preview';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BasicField } from '../field/field';
 import { InputBadge, InputBadgeArea } from './inputBadge';
 
@@ -27,7 +27,7 @@ const badgeProps = [
   }
 ];
 
-const meta: Meta<typeof InputBadge> = {
+const meta = preview.meta({
   title: 'Common/InputBadge',
   component: InputBadge,
   argTypes: {
@@ -38,24 +38,20 @@ const meta: Meta<typeof InputBadge> = {
     value: '<%= ivy.log.info() %> noBadge1 #{ data.object.object.demoData }\nnoBadge2 #{ logic.demoLogic } #{expression}',
     badgeProps: badgeProps
   }
-};
+});
 
-type Story = StoryObj<typeof InputBadge>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => <InputBadge {...props} />
-};
+});
 
-export const BadgeArea: Story = {
+export const BadgeArea = meta.story({
   render: props => <InputBadgeArea {...props} />
-};
+});
 
-export const InputBadgeMessage: Story = {
+export const InputBadgeMessage = meta.story({
   render: props => (
     <BasicField message={{ message: 'this is a message', variant: 'error' }}>
       <InputBadge {...props} />
     </BasicField>
   )
-};
-
-export default meta;
+});

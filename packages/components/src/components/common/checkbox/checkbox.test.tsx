@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default } from './checkbox.stories';
+import { Default } from './checkbox.stories';
 
-const Checkbox = composeStory(Default, Meta);
+const Checkbox = Default.Component;
 
 test('toggled by box', async () => {
   customRender(<Checkbox />);

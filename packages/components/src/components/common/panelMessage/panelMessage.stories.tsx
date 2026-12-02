@@ -1,18 +1,14 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PanelMessage } from './panelMessage';
 
-const meta: Meta<typeof PanelMessage> = {
+const meta = preview.meta({
   title: 'Common/Message/PanelMessage',
   component: PanelMessage
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof PanelMessage>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     message: 'Nothing there yet. Select an Element to edit its properties.',
     mode: 'column'
@@ -21,26 +17,26 @@ export const Default: Story = {
     mode: { type: 'string', control: 'select', options: ['column', 'row'] }
   },
   render: props => <PanelMessage {...props} />
-};
+});
 
-export const Row: Story = {
+export const Row = meta.story({
   args: {
     message: 'Drag first element inside the layout',
     mode: 'row'
   },
   render: props => <PanelMessage {...props} />
-};
+});
 
-export const ErrorMessage: Story = {
+export const ErrorMessage = meta.story({
   args: {
     message: 'An error occured',
     mode: 'column',
     icon: IvyIcons.ErrorXMark
   },
   render: props => <PanelMessage {...props} />
-};
+});
 
-export const WithButton: Story = {
+export const WithButton = meta.story({
   args: {
     message: 'Nothing here yet, click button to add something',
     mode: 'column'
@@ -52,4 +48,4 @@ export const WithButton: Story = {
       </Button>
     </PanelMessage>
   )
-};
+});

@@ -1,17 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../storybook/preview';
 import { tableData } from './data';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './table';
 
-const meta: Meta<typeof Table> = {
+const meta = preview.meta({
   title: 'Common/Table',
   component: Table
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Table>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Table>
       <TableHeader>
@@ -40,4 +36,4 @@ export const Default: Story = {
       </TableFooter>
     </Table>
   )
-};
+});

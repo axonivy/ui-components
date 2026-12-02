@@ -1,10 +1,9 @@
 import { IvyIcons } from '@axonivy/ui-icons';
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen } from 'test-utils';
-import Meta, { Default, WithMessages } from './header.stories';
+import { Default, WithMessages } from './header.stories';
 
-const Header = composeStory(Default, Meta);
-const MessageHeader = composeStory(WithMessages, Meta);
+const Header = Default.Component;
+const MessageHeader = WithMessages.Component;
 
 test('header', async () => {
   customRender(<Header title='test' icon={IvyIcons.InfoCircle} />);

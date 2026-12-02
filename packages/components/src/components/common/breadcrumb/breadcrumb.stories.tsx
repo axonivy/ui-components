@@ -1,5 +1,5 @@
+import preview from '../../../storybook/preview';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/common/dropdownmenu/dropdownmenu';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -10,16 +10,12 @@ import {
   BreadcrumbSeparator
 } from './breadcrumb';
 
-const meta: Meta<typeof Breadcrumb> = {
+const meta = preview.meta({
   title: 'Common/Breadcrumb',
   component: Breadcrumb
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Breadcrumb>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => (
     <Breadcrumb {...props}>
       <BreadcrumbList>
@@ -54,4 +50,4 @@ export const Default: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   )
-};
+});

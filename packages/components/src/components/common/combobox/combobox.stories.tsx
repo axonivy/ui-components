@@ -1,26 +1,22 @@
+import preview from '../../../storybook/preview';
 import { BasicCombobox, BasicMultiCombobox, type BasicComboboxItem } from '@/components/common/combobox/combobox';
 import { BasicField } from '@/components/common/field/field';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof BasicCombobox> = {
+const meta = preview.meta({
   title: 'Common/BasicCombobox',
   component: BasicCombobox,
   args: {
     disabled: false
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BasicCombobox>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: ({ disabled }) => (
     <BasicCombobox items={langs} disabled={disabled} placeholder='Search for e.g. Typescript' emptyLabel='No language found' />
   )
-};
+});
 
-export const MultiCombobox: Story = {
+export const MultiCombobox = meta.story({
   render: ({ disabled }) => {
     return (
       <BasicMultiCombobox
@@ -32,15 +28,15 @@ export const MultiCombobox: Story = {
       />
     );
   }
-};
+});
 
-export const WithFieldset: Story = {
+export const WithFieldset = meta.story({
   render: ({ disabled }) => (
     <BasicField label='Many entries' message={{ message: 'this is a warning', variant: 'warning' }}>
       <BasicCombobox items={[...langs]} disabled={disabled} />
     </BasicField>
   )
-};
+});
 
 const langs: BasicComboboxItem[] = [
   { value: 'js', label: 'JavaScript' },

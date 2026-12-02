@@ -1,5 +1,5 @@
+import preview from '../../../storybook/preview';
 import { BasicField } from '@/components/common/field/field';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
   BasicSelect,
@@ -13,19 +13,15 @@ import {
   SelectValue
 } from './select';
 
-const meta: Meta<typeof BasicSelect> = {
+const meta = preview.meta({
   title: 'Common/Select',
   component: Select,
   args: {
     disabled: false
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BasicSelect>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => (
     <Select {...props}>
       <SelectTrigger>
@@ -43,9 +39,9 @@ export const Default: Story = {
       </SelectContent>
     </Select>
   )
-};
+});
 
-export const UnknownValue: StoryObj<typeof BasicSelect> = {
+export const UnknownValue = meta.story({
   render: () => (
     <BasicSelect
       defaultValue='grapes'
@@ -55,9 +51,9 @@ export const UnknownValue: StoryObj<typeof BasicSelect> = {
       ]}
     />
   )
-};
+});
 
-export const AdditionalInfo: StoryObj<typeof BasicSelect> = {
+export const AdditionalInfo = meta.story({
   render: () => (
     <BasicSelect
       defaultValue='apple'
@@ -67,9 +63,9 @@ export const AdditionalInfo: StoryObj<typeof BasicSelect> = {
       ]}
     />
   )
-};
+});
 
-export const EmptyValue: StoryObj<typeof BasicSelect> = {
+export const EmptyValue = meta.story({
   render: () => {
     const [value, setValue] = useState('');
     return (
@@ -85,9 +81,9 @@ export const EmptyValue: StoryObj<typeof BasicSelect> = {
       />
     );
   }
-};
+});
 
-export const WithFieldset: Story = {
+export const WithFieldset = meta.story({
   render: () => (
     <BasicField label='Many entries' message={{ message: 'this is a error', variant: 'error' }}>
       <BasicSelect
@@ -99,9 +95,9 @@ export const WithFieldset: Story = {
       />
     </BasicField>
   )
-};
+});
 
-export const Scrollable: Story = {
+export const Scrollable = meta.story({
   render: props => (
     <BasicField label='Name'>
       <Select {...props}>
@@ -159,4 +155,4 @@ export const Scrollable: Story = {
       </Select>
     </BasicField>
   )
-};
+});

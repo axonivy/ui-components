@@ -1,11 +1,10 @@
 import { Dialog as DialogComponent, DialogContent, DialogTrigger } from '@/components/common/dialog/dialog';
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent, waitFor } from 'test-utils';
-import Meta, { Default, DialogBrowser, DialogBrowserWithTitle } from './browser.stories';
+import { Default, DialogBrowser, DialogBrowserWithTitle } from './browser.stories';
 
-const Browser = composeStory(Default, Meta);
-const Dialog = composeStory(DialogBrowser, Meta);
-const TitleDialog = composeStory(DialogBrowserWithTitle, Meta);
+const Browser = Default.Component;
+const Dialog = DialogBrowser.Component;
+const TitleDialog = DialogBrowserWithTitle.Component;
 
 window.alert = vi.fn();
 

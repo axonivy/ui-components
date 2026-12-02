@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default } from './dialog.stories';
+import { Default } from './dialog.stories';
 
-const DefaultDialog = composeStory(Default, Meta);
+const DefaultDialog = Default.Component;
 
 test('BasicDialog', async () => {
   customRender(<DefaultDialog />);

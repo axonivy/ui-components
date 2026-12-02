@@ -1,17 +1,13 @@
+import preview from '../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { ThemeProvider, useTheme } from '@/context/useTheme';
 import { capitalize } from '@/utils/string';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof ThemeProvider> = {
+const meta = preview.meta({
   title: 'Context/Theme',
   component: ThemeProvider
-};
-
-export default meta;
-
-type Story = StoryObj<typeof ThemeProvider>;
+});
 
 const ThemeSwitch = () => {
   const { theme, setTheme } = useTheme();
@@ -26,10 +22,10 @@ const ThemeSwitch = () => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <ThemeProvider root={window.document.body}>
       <ThemeSwitch />
     </ThemeProvider>
   )
-};
+});

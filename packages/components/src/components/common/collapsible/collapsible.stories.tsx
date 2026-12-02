@@ -1,9 +1,10 @@
+import preview from '../../../storybook/preview';
 import { ButtonGroup } from '@/components/common/button/button';
 import { Message, type MessageData } from '@/components/common/message/message';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   BasicCollapsible,
+  type BasicCollapsibleProps,
   Collapsible,
   CollapsibleContent,
   CollapsibleState,
@@ -11,16 +12,12 @@ import {
   type CollapsibleControlProps
 } from './collapsible';
 
-const meta: Meta<typeof Collapsible> = {
+const meta = preview.meta({
   title: 'Common/Collapsible',
   component: Collapsible
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Collapsible>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Collapsible>
       <CollapsibleTrigger>Toggle</CollapsibleTrigger>
@@ -30,9 +27,9 @@ export const Default: Story = {
       </CollapsibleContent>
     </Collapsible>
   )
-};
+});
 
-export const State: StoryObj<MessageData & typeof CollapsibleState> = {
+export const State = meta.type<{ args: { state?: 'configured' | 'warning' | 'error'; messages?: MessageData[] } }>().story({
   argTypes: {
     state: { control: 'select', options: ['configured', 'warning', 'error'] }
   },
@@ -54,9 +51,9 @@ export const State: StoryObj<MessageData & typeof CollapsibleState> = {
       </Collapsible>
     );
   }
-};
+});
 
-export const Controls: Story = {
+export const Controls = meta.story({
   render: () => {
     const control = (props: CollapsibleControlProps) => (
       <ButtonGroup
@@ -77,9 +74,9 @@ export const Controls: Story = {
       </Collapsible>
     );
   }
-};
+});
 
-export const Basic: StoryObj<typeof BasicCollapsible> = {
+export const Basic = meta.type<{ args: Pick<BasicCollapsibleProps, 'open' | 'state' | 'controls'> }>().story({
   args: {
     open: undefined,
     state: { messages: [{ variant: 'warning', message: 'there is a warning in here' }] },
@@ -95,4 +92,4 @@ export const Basic: StoryObj<typeof BasicCollapsible> = {
       </BasicCollapsible>
     );
   }
-};
+});

@@ -1,34 +1,30 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { BasicField } from '@/components/common/field/field';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Input, InputGroup, PasswordInput, SearchInput } from './input';
 
-const meta: Meta<typeof Input> = {
+const meta = preview.meta({
   title: 'Common/Input',
   component: Input,
   args: {
     disabled: false
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Input>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => <Input type='email' placeholder='Email' {...props} />
-};
+});
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   render: props => (
     <BasicField label='Name'>
       <Input {...props} />
     </BasicField>
   )
-};
+});
 
-export const WithButton: Story = {
+export const WithButton = meta.story({
   render: props => (
     <BasicField label='Name'>
       <InputGroup>
@@ -37,26 +33,24 @@ export const WithButton: Story = {
       </InputGroup>
     </BasicField>
   )
-};
+});
 
-export const File: Story = {
+export const File = meta.story({
   render: props => (
     <BasicField label='File'>
       <Input type='file' {...props} />
     </BasicField>
   )
-};
+});
 
-export const Password: StoryObj<typeof PasswordInput> = {
+export const Password = meta.type<{ args: { value?: string; onChange?: (change: string) => void } }>().story({
   render: props => (
     <BasicField label='Password'>
       <PasswordInput {...props} />
     </BasicField>
   )
-};
+});
 
-export const Search: StoryObj<typeof SearchInput> = {
-  render: props => {
-    return <SearchInput {...props} placeholder='Search...' />;
-  }
-};
+export const Search = meta.story({
+  render: () => <SearchInput placeholder='Search...' />
+});

@@ -1,13 +1,12 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default } from './outline.stories';
+import { Default } from './outline.stories';
 
-const Outline = composeStory(Default, Meta);
+const Outline = Default.Component;
 
 test('click', async () => {
   let selection = undefined;
   let dblClick = false;
-  customRender(<Outline onClick={id => (selection = id)} onDoubleClick={() => (dblClick = true)} />);
+  customRender(<Outline onClick={(id: string) => (selection = id)} onDoubleClick={() => (dblClick = true)} />);
   await userEvent.click(screen.getByRole('row', { name: 'One Columns Container' }));
   expect(screen.getByRole('row', { name: 'One Columns Container' })).toHaveAttribute('data-state', 'selected');
   expect(selection).toBe('9');

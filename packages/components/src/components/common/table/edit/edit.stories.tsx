@@ -1,5 +1,5 @@
+import preview from '../../../../storybook/preview';
 import { dataTableHelper } from '@/components/common/table/utils';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { flexRender, useTable } from '@tanstack/react-table';
 import { Fragment, useState } from 'react';
 import { tableData, type Payment } from '../data';
@@ -7,14 +7,10 @@ import { MessageRow, SelectRow } from '../row/row';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
 import { ComboCell, InputCell, SelectCell } from './edit';
 
-const meta: Meta<typeof Table> = {
+const meta = preview.meta({
   title: 'Common/Table/Edit',
   component: Table
-};
-
-type Story = StoryObj<typeof Table>;
-
-export default meta;
+});
 
 const { columnHelper, tableOptions } = dataTableHelper<Payment>();
 const columns = columnHelper.columns([
@@ -105,6 +101,6 @@ function EditTableDemo() {
   );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <EditTableDemo />
-};
+});

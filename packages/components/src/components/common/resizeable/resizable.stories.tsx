@@ -1,22 +1,18 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/common/tabs/tabs';
 import { vars } from '@/styles/theme.css';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ResizableGroup, ResizableHandle, ResizablePanel, useDefaultLayout, usePanelRef } from './resizable';
 
-const meta: Meta<typeof ResizableGroup> = {
+const meta = preview.meta({
   title: 'Common/Resizeable',
   component: ResizableGroup
-};
+});
 
-export default meta;
-
-type Story = StoryObj<{ orientation: 'horizontal' | 'vertical'; withHandle: boolean }>;
-
-export const Default: Story = {
+export const Default = meta.type<{ args: { orientation: 'horizontal' | 'vertical'; withHandle: boolean } }>().story({
   argTypes: {
     orientation: { control: 'select', options: ['horizontal', 'vertical'] }
   },
@@ -52,9 +48,9 @@ export const Default: Story = {
       </Flex>
     );
   }
-};
+});
 
-export const Conditional: StoryObj<{ showLeftPanel: boolean; showRightPanel: boolean }> = {
+export const Conditional = meta.type<{ args: { showLeftPanel: boolean; showRightPanel: boolean } }>().story({
   args: {
     showLeftPanel: true,
     showRightPanel: true
@@ -102,9 +98,9 @@ export const Conditional: StoryObj<{ showLeftPanel: boolean; showRightPanel: boo
       </Flex>
     );
   }
-};
+});
 
-export const ContentHandle: Story = {
+export const ContentHandle = meta.type<{ args: { orientation: 'horizontal' | 'vertical'; withHandle: boolean } }>().story({
   render: () => {
     const { defaultLayout, onLayoutChanged } = useDefaultLayout({
       groupId: 'resizable-content-handle',
@@ -155,4 +151,4 @@ export const ContentHandle: Story = {
       </Tabs>
     );
   }
-};
+});

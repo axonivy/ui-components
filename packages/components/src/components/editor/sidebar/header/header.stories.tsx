@@ -1,22 +1,18 @@
+import preview from '../../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Message } from '@/components/common/message/message';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SidebarHeader, SidebarMessages } from './header';
 
-const meta: Meta<typeof SidebarHeader> = {
+const meta = preview.meta({
   title: 'Editor/Sidebar/Header',
   component: SidebarHeader,
   argTypes: {
     icon: { control: 'select', options: Object.values(IvyIcons) }
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof SidebarHeader>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     icon: IvyIcons.UserDialog,
     title: 'User Dialog - Enter Request'
@@ -26,9 +22,9 @@ export const Default: Story = {
       <Button icon={IvyIcons.Help} aria-label='Help' />
     </SidebarHeader>
   )
-};
+});
 
-export const WithMessages: Story = {
+export const WithMessages = meta.story({
   args: {
     icon: undefined,
     title: 'User Dialog - Enter Request'
@@ -48,4 +44,4 @@ export const WithMessages: Story = {
       </SidebarMessages>
     </>
   )
-};
+});

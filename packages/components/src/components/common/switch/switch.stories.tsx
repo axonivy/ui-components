@@ -1,8 +1,8 @@
+import preview from '../../../storybook/preview';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BasicSwitch, Switch } from './switch';
 
-const meta: Meta<typeof Switch> = {
+const meta = preview.meta({
   title: 'Common/Switch',
   component: Switch,
   argTypes: {
@@ -12,18 +12,12 @@ const meta: Meta<typeof Switch> = {
     disabled: false,
     size: undefined
   }
-};
+});
 
-export default meta;
+export const Default = meta.type<{ args: { label?: string } }>().story({
+  render: ({ label, ...props }) => <BasicSwitch {...props} label={label || 'Airplane Mode'} />
+});
 
-type Story = StoryObj<typeof BasicSwitch>;
-
-export const Default: Story = {
-  render: ({ label, ...props }) => <BasicSwitch {...props} label={label ? label : 'Airplane Mode'} />
-};
-
-type StoryWithIcon = StoryObj<typeof Switch>;
-
-export const WithIcon: StoryWithIcon = {
+export const WithIcon = meta.story({
   render: ({ ...props }) => <Switch {...props} icon={{ icon: IvyIcons.Eye }} size='large' />
-};
+});

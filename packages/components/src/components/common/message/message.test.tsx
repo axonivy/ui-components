@@ -1,9 +1,8 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, WithLink } from './message.stories';
+import { Default, WithLink } from './message.stories';
 
-const Message = composeStory(Default, Meta);
-const LinkMessage = composeStory(WithLink, Meta);
+const Message = Default.Component;
+const LinkMessage = WithLink.Component;
 
 test('message', () => {
   customRender(<Message />);

@@ -1,11 +1,10 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Basic, Controls, Default, State } from './collapsible.stories';
+import { Basic, Controls, Default, State } from './collapsible.stories';
 
-const Collapsible = composeStory(Default, Meta);
-const StateCollapsible = composeStory(State, Meta);
-const ControlCollapsible = composeStory(Controls, Meta);
-const BasicCollapsible = composeStory(Basic, Meta);
+const Collapsible = Default.Component;
+const StateCollapsible = State.Component;
+const ControlCollapsible = Controls.Component;
+const BasicCollapsible = Basic.Component;
 
 test('open', async () => {
   userEvent.setup();

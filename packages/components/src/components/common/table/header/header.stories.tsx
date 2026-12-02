@@ -1,20 +1,16 @@
+import preview from '../../../../storybook/preview';
 import { Flex } from '@/components/common/flex/flex';
 import { MessageRow } from '@/components/common/table/row/row';
 import { dataTableHelper } from '@/components/common/table/utils';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { flexRender, useTable } from '@tanstack/react-table';
 import { tableData, type Payment } from '../data';
 import { Table, TableBody, TableCell, TableRow } from '../table';
 import { SortableHeader, TableGlobalFilter, TableResizableHeader } from './header';
 
-const meta: Meta<typeof Table> = {
+const meta = preview.meta({
   title: 'Common/Table/Header',
   component: Table
-};
-
-export default meta;
-
-type Story = StoryObj<typeof Table>;
+});
 
 const { columnHelper, tableOptions } = dataTableHelper<Payment>();
 const columns = columnHelper.columns([
@@ -74,6 +70,6 @@ function DataTableDemo() {
   );
 }
 
-export const FilterResizeSortTable: Story = {
+export const FilterResizeSortTable = meta.story({
   render: () => <DataTableDemo />
-};
+});

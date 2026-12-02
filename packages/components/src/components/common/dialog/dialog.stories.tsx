@@ -1,3 +1,4 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { Combobox } from '@/components/common/combobox-ds/combobox';
 import { BasicField } from '@/components/common/field/field';
@@ -6,7 +7,6 @@ import { Input } from '@/components/common/input/input';
 import { BasicSelect } from '@/components/common/select/select';
 import { Textarea } from '@/components/common/textarea/textarea';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
 import {
   BasicDialogContent,
@@ -20,13 +20,13 @@ import {
   DialogTrigger
 } from './dialog';
 
-const meta: Meta<typeof Dialog> = {
+const meta = preview.meta({
   title: 'Common/Dialog',
   component: Dialog,
   args: {
     modal: true
   }
-};
+});
 
 const title = 'This is our Title';
 
@@ -65,10 +65,7 @@ const fruits: ReadonlyArray<{ value: string; label: string }> = [
   { value: 'blackberry', label: 'Blackberry' }
 ];
 
-export default meta;
-type Story = StoryObj<typeof Dialog>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => {
     return (
       <Dialog {...props}>
@@ -135,9 +132,9 @@ export const Default: Story = {
       </Dialog>
     );
   }
-};
+});
 
-export const WithBasicDialogContent: Story = {
+export const WithBasicDialogContent = meta.story({
   render: props => {
     return (
       <Dialog {...props}>
@@ -163,4 +160,4 @@ export const WithBasicDialogContent: Story = {
       </Dialog>
     );
   }
-};
+});

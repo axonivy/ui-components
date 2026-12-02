@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { AddRemove } from './footer.stories';
+import { AddRemove } from './footer.stories';
 
-const Table = composeStory(AddRemove, Meta);
+const Table = AddRemove.Component;
 
 test('add', async () => {
   customRender(<Table />);

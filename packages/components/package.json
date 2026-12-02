@@ -69,7 +69,7 @@
     "clean": "rimraf --glob lib *.tsbuildinfo",
     "build": "tsc --build tsconfig.production.json",
     "package": "pnpm run clean && vite build && pnpm run build",
-    "type": "tsc",
+    "type": "tsc -p tsconfig.typecheck.json",
     "test": "vitest",
     "test:ci": "vitest run"
   }

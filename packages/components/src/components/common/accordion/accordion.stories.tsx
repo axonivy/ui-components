@@ -1,6 +1,6 @@
+import preview from '../../../storybook/preview';
 import { ButtonGroup } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Accordion,
   AccordionContent,
@@ -11,7 +11,7 @@ import {
   type AccordionControlProps
 } from './accordion';
 
-const meta: Meta<typeof Accordion> = {
+const meta = preview.meta({
   title: 'Common/Accordion',
   component: Accordion,
   argTypes: {
@@ -20,13 +20,9 @@ const meta: Meta<typeof Accordion> = {
   args: {
     type: 'single'
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Accordion>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: ({ type }) => (
     <Accordion type={type} collapsible>
       <AccordionItem value='item-1'>
@@ -49,9 +45,9 @@ export const Default: Story = {
       </AccordionItem>
     </Accordion>
   )
-};
+});
 
-export const State: Story = {
+export const State = meta.story({
   render: () => {
     return (
       <Accordion type='single' collapsible>
@@ -93,9 +89,9 @@ export const State: Story = {
       </Accordion>
     );
   }
-};
+});
 
-export const Controls: Story = {
+export const Controls = meta.story({
   render: () => {
     const control = (props: AccordionControlProps) => (
       <ButtonGroup
@@ -123,9 +119,9 @@ export const Controls: Story = {
       </Accordion>
     );
   }
-};
+});
 
-export const Basic: StoryObj<typeof BasicAccordionItem> = {
+export const Basic = meta.story({
   render: () => (
     <Accordion type='single' collapsible>
       <BasicAccordionItem label='Sticky header'>
@@ -145,4 +141,4 @@ export const Basic: StoryObj<typeof BasicAccordionItem> = {
       </BasicAccordionItem>
     </Accordion>
   )
-};
+});

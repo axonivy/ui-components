@@ -1,3 +1,4 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { BasicCheckbox } from '@/components/common/checkbox/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/common/dialog/dialog';
@@ -7,13 +8,12 @@ import { generateConditionString, logicOperators, operators } from '@/components
 import { useConditionBuilder } from '@/components/editor/condition-builder/useConditionBuilder';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@radix-ui/react-popover';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { BrowsersView, useBrowser } from './browser';
 import { CmsInfoProvider, FunctionInfoProvider } from './browser-info-provider';
 import { cmsData, funcData, roleData, useAttrBrowser } from './data';
 
-const meta: Meta<typeof BrowsersView> = {
+const meta = preview.meta({
   title: 'Editor/BrowsersView',
   component: BrowsersView,
   argTypes: {
@@ -21,11 +21,7 @@ const meta: Meta<typeof BrowsersView> = {
     browsers: { control: false },
     options: { control: false }
   }
-};
-
-export default meta;
-
-type Story = StoryObj<typeof BrowsersView>;
+});
 
 type DefaultBrowserProps = {
   applyFn?: (value?: string) => void;
@@ -127,9 +123,9 @@ const CmsHeader = () => {
   );
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <DefaultBrowser includeConditionBuilder={true} />
-};
+});
 
 const DialogBrowserInput = ({
   value,
@@ -163,14 +159,14 @@ const DialogBrowserInput = ({
   );
 };
 
-export const DialogBrowser: Story = {
+export const DialogBrowser = meta.story({
   render: () => {
     const [input, setInput] = useState('');
     return <DialogBrowserInput value={input} onChange={setInput} />;
   }
-};
+});
 
-export const DialogBrowserWithTitle: Story = {
+export const DialogBrowserWithTitle = meta.story({
   render: () => {
     const [open, setOpen] = useState(false);
     const [input, setInput] = useState('');
@@ -197,4 +193,4 @@ export const DialogBrowserWithTitle: Story = {
       </Dialog>
     );
   }
-};
+});

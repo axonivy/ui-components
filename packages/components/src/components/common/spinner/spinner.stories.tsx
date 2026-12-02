@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../storybook/preview';
 import { Spinner } from './spinner';
 
-const meta: Meta<typeof Spinner> = {
+const meta = preview.meta({
   title: 'Common/Spinner',
   component: Spinner,
   argTypes: {
@@ -10,12 +10,8 @@ const meta: Meta<typeof Spinner> = {
   args: {
     size: undefined
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof Spinner>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => <Spinner {...props} />
-};
+});

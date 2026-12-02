@@ -1,8 +1,8 @@
+import preview from '../../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { BasicField } from '@/components/common/field/field';
 import { dataTableHelper, deleteAllSelectedRows } from '@/components/common/table/utils';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { flexRender, useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 import { tableData, type Payment } from '../data';
@@ -14,7 +14,7 @@ interface TableStoryProps {
   enableMultiselect: boolean;
 }
 
-const meta: Meta<TableStoryProps> = {
+const meta = preview.type<{ args: TableStoryProps }>().meta({
   title: 'Common/Table/Footer',
   component: AddRemoveTableDemo,
   argTypes: {
@@ -26,11 +26,7 @@ const meta: Meta<TableStoryProps> = {
   args: {
     enableMultiselect: false
   }
-};
-
-export default meta;
-
-type Story = StoryObj<TableStoryProps>;
+});
 
 const { columnHelper, tableOptions } = dataTableHelper<Payment>();
 const columns = columnHelper.columns([
@@ -112,6 +108,6 @@ function AddRemoveTableDemo({ enableMultiselect }: { enableMultiselect: boolean 
   );
 }
 
-export const AddRemove: Story = {
+export const AddRemove = meta.story({
   render: args => <AddRemoveTableDemo enableMultiselect={args.enableMultiselect} />
-};
+});

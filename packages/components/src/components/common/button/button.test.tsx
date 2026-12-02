@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen } from 'test-utils';
-import Meta, { Default } from './button.stories';
+import { Default } from './button.stories';
 
-const Button = composeStory(Default, Meta);
+const Button = Default.Component;
 
 test('toggle', async () => {
   customRender(<Button toggle={undefined}>Button</Button>);

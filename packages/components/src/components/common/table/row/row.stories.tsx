@@ -1,7 +1,7 @@
+import preview from '../../../../storybook/preview';
 import { useMultiSelectRow, useTableKeyHandler } from '@/components/common/table/hooks/hooks';
 import { dataTableHelper, resetAndSetRowSelection } from '@/components/common/table/utils';
 import { arraymove, arrayMoveMultiple, indexOf } from '@/utils/array';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { flexRender, useTable } from '@tanstack/react-table';
 import { useEffect, useState } from 'react';
 import { Fragment } from 'react/jsx-runtime';
@@ -9,14 +9,10 @@ import { tableData, type Payment } from '../data';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
 import { MessageRow, ReorderHandleWrapper, ReorderRow, SelectRow } from './row';
 
-const meta: Meta<typeof Table> = {
+const meta = preview.meta({
   title: 'Common/Table/Row',
   component: Table
-};
-
-export default meta;
-
-type Story = StoryObj<typeof Table>;
+});
 
 const { columnHelper, tableOptions } = dataTableHelper<Payment>();
 const columns = columnHelper.columns([
@@ -45,7 +41,7 @@ const columns = columnHelper.columns([
   })
 ]);
 
-export const Select: StoryObj<{ enableMultiRowSelection: boolean }> = {
+export const Select = meta.type<{ args: { enableMultiRowSelection: boolean } }>().story({
   args: {
     enableMultiRowSelection: false
   },
@@ -93,9 +89,9 @@ export const Select: StoryObj<{ enableMultiRowSelection: boolean }> = {
       </>
     );
   }
-};
+});
 
-export const Message: Story = {
+export const Message = meta.story({
   render: () => {
     const table = useTable({
       ...tableOptions,
@@ -155,9 +151,9 @@ export const Message: Story = {
       </Table>
     );
   }
-};
+});
 
-export const Reorder: Story = {
+export const Reorder = meta.story({
   render: () => {
     const [data, setData] = useState(tableData);
     const updateDataArray = (fromIndex: number[], toIndex: number, data: Payment[]) => {
@@ -223,9 +219,9 @@ export const Reorder: Story = {
       </Table>
     );
   }
-};
+});
 
-export const MultiSelectWithReorder: Story = {
+export const MultiSelectWithReorder = meta.story({
   render: () => {
     const [data, setData] = useState(() => structuredClone(tableData));
 
@@ -309,4 +305,4 @@ export const MultiSelectWithReorder: Story = {
       </Table>
     );
   }
-};
+});

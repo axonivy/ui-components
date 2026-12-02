@@ -1,11 +1,10 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Message, MultiSelectWithReorder, Reorder, Select } from './row.stories';
+import { Message, MultiSelectWithReorder, Reorder, Select } from './row.stories';
 
-const SelectTable = composeStory(Select, Meta);
-const MultiSelectWithReorderTable = composeStory(MultiSelectWithReorder, Meta);
-const MessageTable = composeStory(Message, Meta);
-const ReorderTable = composeStory(Reorder, Meta);
+const SelectTable = Select.Component;
+const MultiSelectWithReorderTable = MultiSelectWithReorder.Component;
+const MessageTable = Message.Component;
+const ReorderTable = Reorder.Component;
 
 test('select', async () => {
   customRender(<SelectTable />);

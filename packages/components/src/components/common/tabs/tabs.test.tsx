@@ -1,8 +1,7 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { Default, InscriptionTabs } from './tabs.stories';
+import { Default, InscriptionTabs } from './tabs.stories';
 
-const Tabs = composeStory(Default, Meta);
+const Tabs = Default.Component;
 
 test('toggle', async () => {
   customRender(<Tabs />);
@@ -35,7 +34,7 @@ test('toggled with keyboard', async () => {
   expect(screen.getByRole('tabpanel')).toHaveTextContent('Attribute list');
 });
 
-const BasicTabs = composeStory(InscriptionTabs, Meta);
+const BasicTabs = InscriptionTabs.Component;
 
 test('toggle basic inscription tabs', async () => {
   customRender(<BasicTabs />);

@@ -1,9 +1,9 @@
+import preview from '../../../storybook/preview';
 import { Button } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ToggleGroup, ToggleGroupItem } from './toggleGroup';
 
-const meta: Meta<typeof ToggleGroup> = {
+const meta = preview.meta({
   title: 'Common/ToggleGroup',
   component: ToggleGroup,
   argTypes: {
@@ -15,13 +15,9 @@ const meta: Meta<typeof ToggleGroup> = {
     type: 'single',
     gap: 2
   }
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof ToggleGroup>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: props => (
     <ToggleGroup {...props} aria-label='Class selection'>
       <ToggleGroupItem value='data-class' asChild>
@@ -35,10 +31,10 @@ export const Default: Story = {
       </ToggleGroupItem>
     </ToggleGroup>
   )
-};
+});
 
 //as soon as mobile/table icons are available, they still have to be adapted here
-export const OnlyIcon: Story = {
+export const OnlyIcon = meta.story({
   render: props => (
     <ToggleGroup {...props} aria-label='Class selection'>
       <ToggleGroupItem value='desktop' asChild>
@@ -52,4 +48,4 @@ export const OnlyIcon: Story = {
       </ToggleGroupItem>
     </ToggleGroup>
   )
-};
+});

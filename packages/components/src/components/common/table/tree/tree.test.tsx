@@ -1,12 +1,11 @@
-import { composeStory } from '@storybook/react-vite';
 import { customRender, screen, userEvent } from 'test-utils';
-import Meta, { CustomValue, Default, Lazy, Search, Select } from './tree.stories';
+import { CustomValue, Default, Lazy, Search, Select } from './tree.stories';
 
-const Tree = composeStory(Default, Meta);
-const CustomTree = composeStory(CustomValue, Meta);
-const LazyTree = composeStory(Lazy, Meta);
-const SearchTree = composeStory(Search, Meta);
-const SelectTree = composeStory(Select, Meta);
+const Tree = Default.Component;
+const CustomTree = CustomValue.Component;
+const LazyTree = Lazy.Component;
+const SearchTree = Search.Component;
+const SelectTree = Select.Component;
 
 test('tree', async () => {
   customRender(<Tree />);
