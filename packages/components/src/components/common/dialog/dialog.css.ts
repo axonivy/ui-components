@@ -56,6 +56,7 @@ export const content = style({
   backgroundColor: vars.color.background,
   border: vars.border.basic,
   display: 'flex',
+  overflow: 'auto',
   flexDirection: 'column',
   gap: vars.size.s4,
   width: '100%',
@@ -71,6 +72,12 @@ export const content = style({
   '@media': {
     '(prefers-reduced-motion)': {
       animation: 'none'
+    },
+    '(max-height: 600px)': {
+      maxHeight: 'calc(100dvh - 16px)',
+      padding: '12px',
+      gap: '8px',
+      overflow: 'auto'
     }
   }
 });
@@ -86,7 +93,12 @@ export const header = style({});
 export const title = style({
   margin: 0,
   fontSize: '18px',
-  fontWeight: 'bold'
+  fontWeight: 'bold',
+  '@media': {
+    '(max-height: 600px)': {
+      fontSize: '16px'
+    }
+  }
 });
 
 export const description = style({

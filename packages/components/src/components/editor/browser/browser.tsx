@@ -9,11 +9,10 @@ import { Table, TableBody, TableCell, TableRow } from '@/components/common/table
 import { ExpandableCell } from '@/components/common/table/tree/tree';
 import { dataTreeHelper, type DataTableFeatures } from '@/components/common/table/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/common/tabs/tabs';
-import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { flexRender, useTable, type ExpandedState, type Row, type RowSelectionState } from '@tanstack/react-table';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { fullHeight, info, overflowAuto, overflowHidden } from './browser.css';
+import { browserLayout, browserPanel, browserTabContent, browserTableViewport, browserView, info } from './browser.css';
 
 export type BrowserNode<TData = unknown> = {
   value: string;
@@ -150,8 +149,8 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
     return () => clearTimeout(timeoutId);
   }, []);
   return (
-    <Tabs value={tab} onValueChange={setTab} className={cn(fullHeight, overflowHidden)}>
-      <Flex direction='column' gap={3} className={fullHeight}>
+    <Tabs value={tab} onValueChange={setTab} className={browserView}>
+      <Flex direction='column' className={browserLayout}>
         <TabsList>
           {browsers.map(browser => (
             <TabsTrigger key={browser.name} value={browser.name}>
@@ -161,10 +160,10 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
           ))}
         </TabsList>
 
-        <Flex direction='column' gap={3} justifyContent='space-between' className={cn(fullHeight, overflowAuto)}>
+        <Flex direction='column' justifyContent='space-between' className={browserPanel}>
           {browsers.map(({ name, header, footer, emptyMessage, browser }) => (
             <TabsContent key={name} value={name} asChild>
-              <Flex direction='column' gap={1} className={cn(fullHeight, overflowAuto)}>
+              <Flex direction='column' className={browserTabContent}>
                 {header}
                 {isUseBrowserResult(browser) ? (
                   <>
@@ -174,7 +173,7 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
                       value={browser.table.state.globalFilter}
                       onChange={browser.table.setGlobalFilter}
                     />
-                    <div className={overflowAuto}>
+                    <div className={browserTableViewport}>
                       <Table onKeyDown={e => browser.handleKeyDown(e, applyHandler)}>
                         <TableBody>
                           {browser.table.getRowModel().rows?.length ? (
