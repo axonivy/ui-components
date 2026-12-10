@@ -10,8 +10,7 @@ import { useConditionBuilder } from '@/components/editor/condition-builder/useCo
 import { IvyIcons } from '@axonivy/ui-icons';
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@radix-ui/react-popover';
 import { useState } from 'react';
-import { browserDialog } from './browser.css';
-import { BrowsersView, useBrowser } from './browser';
+import { BrowserDialogContent, BrowsersView, useBrowser } from './browser';
 import { CmsInfoProvider, FunctionInfoProvider } from './browser-info-provider';
 import { cmsData, funcData, roleData, useAttrBrowser } from './data';
 
@@ -147,7 +146,7 @@ const DialogBrowserInput = ({
           <Button icon={IvyIcons.ListSearch} aria-label='Browser' />
         </DialogTrigger>
       </InputGroup>
-      <DialogContent className={browserDialog}>
+      <BrowserDialogContent>
         <DefaultBrowser
           applyFn={value => {
             if (value) onChange(value);
@@ -156,7 +155,7 @@ const DialogBrowserInput = ({
           initSearch={value}
           includeConditionBuilder={includeConditionBuilder}
         />
-      </DialogContent>
+      </BrowserDialogContent>
     </Dialog>
   );
 };
@@ -180,7 +179,7 @@ export const DialogBrowserWithTitle = meta.story({
             <Button icon={IvyIcons.ListSearch} aria-label='Browser' />
           </DialogTrigger>
         </InputGroup>
-        <DialogContent className={browserDialog}>
+        <BrowserDialogContent>
           <DialogHeader>
             <DialogTitle>Choose a browser...</DialogTitle>
           </DialogHeader>
@@ -191,7 +190,7 @@ export const DialogBrowserWithTitle = meta.story({
             }}
             applyBtn={{ label: 'Import', icon: IvyIcons.Download }}
           />
-        </DialogContent>
+        </BrowserDialogContent>
       </Dialog>
     );
   }
