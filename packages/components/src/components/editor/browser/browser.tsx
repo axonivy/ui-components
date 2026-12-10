@@ -1,4 +1,5 @@
 import { Button } from '@/components/common/button/button';
+import { DialogContent } from '@/components/common/dialog/dialog';
 import { BasicCollapsible } from '@/components/common/collapsible/collapsible';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcon } from '@/components/common/icon/icon';
@@ -9,10 +10,20 @@ import { Table, TableBody, TableCell, TableRow } from '@/components/common/table
 import { ExpandableCell } from '@/components/common/table/tree/tree';
 import { dataTreeHelper, type DataTableFeatures } from '@/components/common/table/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/common/tabs/tabs';
+import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { flexRender, useTable, type ExpandedState, type Row, type RowSelectionState } from '@tanstack/react-table';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { browserLayout, browserPanel, browserTabContent, browserTableViewport, browserView, info } from './browser.css';
+import { Fragment, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { browserDialog, browserLayout, browserPanel, browserTabContent, browserTableViewport, browserView, info } from './browser.css';
+
+export type BrowserDialogContentProps = ComponentProps<typeof DialogContent>;
+
+const BrowserDialogContent = ({ className, ...props }: BrowserDialogContentProps) => (
+  <DialogContent className={cn(browserDialog, className)} {...props} />
+);
+BrowserDialogContent.displayName = 'BrowserDialogContent';
+
+export { BrowserDialogContent };
 
 export type BrowserNode<TData = unknown> = {
   value: string;
