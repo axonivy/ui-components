@@ -11,11 +11,6 @@
       "description": "Downshift has breaking changes since ^9.1",
       "matchPackageNames": ["downshift"],
       "enabled": false
-    },
-    {
-      "description": "React Hotkeys Hook has a bug >= v5.2.4. https://github.com/JohannesKlauss/react-hotkeys-hook/issues/1316",
-      "matchPackageNames": ["react-hotkeys-hook"],
-      "enabled": false
     }
   ]
 }
