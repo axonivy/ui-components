@@ -13,8 +13,8 @@ export const toaster = style({
 
 export const description = style({
   selectors: {
-    [`&${sonnerAttrs}`]: {
-      color: vars.color.n800
+    [`${sonnerAttrs} [data-description]&`]: {
+      color: 'inherit'
     }
   }
 });
