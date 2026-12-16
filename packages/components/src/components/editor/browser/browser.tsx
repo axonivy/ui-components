@@ -27,6 +27,7 @@ export { BrowserDialogContent };
 
 export type BrowserNode<TData = unknown> = {
   value: string;
+  valueClassName?: string;
   info: string;
   icon?: IvyIcons;
   children: Array<BrowserNode<TData>>;
@@ -59,7 +60,7 @@ export const useBrowser = (
               : undefined
           }
         >
-          <span>{cell.getValue()}</span>
+          <span className={cell.row.original.valueClassName}>{cell.getValue()}</span>
           <span className={info}>{cell.row.original.info}</span>
         </ExpandableCell>
       )
