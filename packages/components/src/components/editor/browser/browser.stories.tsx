@@ -128,6 +128,36 @@ export const Default = meta.story({
   render: () => <DefaultBrowser includeConditionBuilder={true} />
 });
 
+const DeprecatedValueBrowser = () => {
+  const properties = useBrowser([
+    {
+      value: 'legacy.property',
+      valueClassName: 'line-through',
+      info: 'Deprecated property',
+      children: []
+    }
+  ]);
+  return (
+    <BrowsersView
+      browsers={[{ name: 'Properties', icon: IvyIcons.ChangeType, browser: properties }]}
+      apply={() => {}}
+      options={{ info: { label: 'Info' } }}
+    />
+  );
+};
+
+export const DeprecatedValue = meta.story({
+  name: 'Deprecated value',
+  render: () => <DeprecatedValueBrowser />
+});
+
+DeprecatedValue.test('renders a deprecated browser value with a strikethrough', async ({ canvas, userEvent }) => {
+  const value = canvas.getByText('legacy.property');
+  await expect(value).toHaveClass('line-through');
+  await userEvent.click(canvas.getByRole('row', { name: 'legacy.property Deprecated property' }));
+  await expect(canvas.getByRole('row', { name: 'legacy.property Deprecated property' })).toHaveAttribute('data-state', 'selected');
+});
+
 const DialogBrowserInput = ({
   value,
   onChange,
