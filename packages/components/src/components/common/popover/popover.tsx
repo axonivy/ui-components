@@ -36,7 +36,7 @@ function PopoverAnchor({ asChild, children, ref, ...props }: ComponentProps<'div
 
 type PopoverContentProps = Omit<PopoverPrimitive.Popup.Props, 'className'> & { className?: string } & Pick<
     PopoverPrimitive.Positioner.Props,
-    'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'
+    'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding' | 'collisionBoundary'
   > &
   Pick<PopoverPrimitive.Portal.Props, 'container'>;
 
@@ -48,6 +48,7 @@ function PopoverContent({
   side,
   alignOffset,
   collisionPadding,
+  collisionBoundary,
   anchor,
   container,
   ...props
@@ -63,6 +64,7 @@ function PopoverContent({
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={collisionPadding}
+        collisionBoundary={collisionBoundary}
       >
         <PopoverPrimitive.Popup
           data-slot='popover-content'
