@@ -65,7 +65,10 @@ export const useTableKeyHandler = <TData extends RowData>({ table, data, options
   const [rootIndex, setRootIndex] = useState<number | undefined>();
   const readonly = useReadonly();
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>, onEnterAction?: (row: Row<DataTableFeatures, TData>) => void) => {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLTableElement>,
+    onEnterAction?: (row: Row<DataTableFeatures, TData>) => void
+  ) => {
     const actions: Record<string, () => void> = {
       ArrowUp: () => handleArrowKeyUpDown(event, -1),
       ArrowDown: () => handleArrowKeyUpDown(event, 1),
@@ -110,8 +113,9 @@ export const useTableKeyHandler = <TData extends RowData>({ table, data, options
     } else if (event.shiftKey && multiSelect) {
       toggleMultiRowSelection(direction, newSelectIndex, allRows, selectedRows);
     } else {
+      const selectedRow = allRows[newReorderIndex];
       table.resetRowSelection();
-      allRows[newReorderIndex]?.toggleSelected();
+      selectedRow?.toggleSelected();
       setRootIndex(newReorderIndex);
       scrollToNextRow(event, newReorderIndex);
     }

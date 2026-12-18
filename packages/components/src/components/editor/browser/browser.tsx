@@ -12,8 +12,9 @@ import { dataTreeHelper, type DataTableFeatures } from '@/components/common/tabl
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/common/tabs/tabs';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { flexRender, useTable, type ExpandedState, type Row, type RowSelectionState } from '@tanstack/react-table';
-import { Fragment, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   browserDialog,
   browserLayout,
@@ -108,6 +109,7 @@ export type Browser = {
   header?: ReactNode;
   footer?: ReactNode;
   emptyMessage?: string;
+  virtualized?: boolean;
   pagination?: {
     pageSize: number;
     loadMoreLabel?: (visibleRows: number, totalRows: number) => string;
@@ -115,6 +117,119 @@ export type Browser = {
   canApply?: (row?: Row<DataTableFeatures, BrowserNode>) => boolean;
   infoProvider?: (row?: Row<DataTableFeatures, BrowserNode>) => ReactNode;
   applyModifier?: (row?: Row<DataTableFeatures, BrowserNode>) => BrowserResult;
+};
+
+type BrowserTableProps = {
+  rows: Array<Row<DataTableFeatures, BrowserNode>>;
+  visibleRows: Array<Row<DataTableFeatures, BrowserNode>>;
+  columnCount: number;
+  emptyMessage?: string;
+  virtualized?: boolean;
+  filterValue: string;
+  handleKeyDown: ReturnType<typeof useBrowser>['handleKeyDown'];
+  onDoubleClick: (row: Row<DataTableFeatures, BrowserNode>) => void;
+  pageSize?: number;
+  showMoreLabel: string;
+  onShowMore: () => void;
+};
+
+const BrowserTable = ({
+  rows,
+  visibleRows,
+  columnCount,
+  emptyMessage,
+  virtualized = false,
+  filterValue,
+  handleKeyDown,
+  onDoubleClick,
+  pageSize,
+  showMoreLabel,
+  onShowMore
+}: BrowserTableProps) => {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (virtualized) {
+      viewportRef.current?.scrollTo({ top: 0 });
+    }
+  }, [filterValue, virtualized]);
+  const virtualizer = useVirtualizer({
+    count: virtualized ? visibleRows.length : 0,
+    getScrollElement: () => viewportRef.current,
+    estimateSize: () => 32,
+    overscan: 20
+  });
+  const virtualItems = virtualized ? virtualizer.getVirtualItems() : [];
+  const topPadding = virtualItems[0]?.start ?? 0;
+  const lastVirtualItem = virtualItems.at(-1);
+  const bottomPadding = virtualized ? virtualizer.getTotalSize() - (lastVirtualItem?.end ?? 0) : 0;
+  const renderedRows = virtualized
+    ? virtualItems.flatMap(item => {
+        const row = visibleRows[item.index];
+        return row ? [{ row, index: item.index }] : [];
+      })
+    : visibleRows.map((row, index) => ({ row, index }));
+  const handleBrowserKeyDown: NonNullable<ComponentProps<typeof Table>['onKeyDown']> = event => {
+    handleKeyDown(event, onDoubleClick);
+  };
+
+  return (
+    <div ref={viewportRef} className={browserTableViewport}>
+        <Table onKeyDown={handleBrowserKeyDown}>
+        <TableBody>
+          {rows.length ? (
+            <>
+              {topPadding > 0 && <VirtualSpacer height={topPadding} columnCount={columnCount} />}
+              {renderedRows.map(({ row, index }) =>
+                row.original.notSelectable ? (
+                  <TableRow key={row.id} vindex={virtualized ? index : undefined}>
+                    {row.getVisibleCells().map(cell => (
+                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    ))}
+                  </TableRow>
+                ) : (
+                  <SelectRow
+                    key={row.id}
+                    row={row}
+                    vindex={virtualized ? index : undefined}
+                    onDoubleClick={() => onDoubleClick(row)}
+                  >
+                    {row.getVisibleCells().map(cell => (
+                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    ))}
+                  </SelectRow>
+                )
+              )}
+              {bottomPadding > 0 && <VirtualSpacer height={bottomPadding} columnCount={columnCount} />}
+            </>
+          ) : (
+            <MessageRow message={{ message: emptyMessage ?? 'No results', variant: 'info' }} columnCount={columnCount} />
+          )}
+        </TableBody>
+        {pageSize !== undefined && rows.length > visibleRows.length && (
+          <TableFooter>
+            <TableRow>
+              <TableCell colSpan={columnCount} className={browserLoadMoreCell}>
+                <Button className={browserLoadMoreButton} icon={IvyIcons.Dots} aria-label={showMoreLabel} onClick={onShowMore}>
+                  {showMoreLabel}
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableFooter>
+        )}
+      </Table>
+    </div>
+  );
+};
+
+const VirtualSpacer = ({ height, columnCount }: { height: number; columnCount: number }) => (
+  <TableRow aria-hidden='true' style={{ height }}>
+    <TableCell colSpan={columnCount} style={{ height, padding: 0, border: 0 }} />
+  </TableRow>
+);
+
+const getPageSize = (pagination?: Browser['pagination']): number | undefined => {
+  const pageSize = pagination?.pageSize;
+  return pageSize !== undefined && Number.isInteger(pageSize) && pageSize > 0 ? pageSize : undefined;
 };
 
 export type BrowsersViewProps = {
@@ -135,7 +250,7 @@ function isUseBrowserResult(browser: Browser['browser']): browser is ReturnType<
 const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
   const applyButton = options?.applyBtn;
   const [tab, setTab] = useState(browsers[0]?.name ?? '');
-  const [visibleRowCount, setVisibleRowCount] = useState(browsers[0]?.pagination?.pageSize ?? Number.MAX_SAFE_INTEGER);
+  const [visibleRowCount, setVisibleRowCount] = useState(() => getPageSize(browsers[0]?.pagination) ?? Number.MAX_SAFE_INTEGER);
   const selectedRow = () => {
     const browser = browsers.find(b => b.name === tab)?.browser;
     if (browser && isUseBrowserResult(browser)) {
@@ -154,7 +269,7 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
   const activeSelectedRow = selectedRow();
   const changeTab = (name: string) => {
     setTab(name);
-    setVisibleRowCount(browsers.find(browser => browser.name === name)?.pagination?.pageSize ?? Number.MAX_SAFE_INTEGER);
+    setVisibleRowCount(getPageSize(browsers.find(browser => browser.name === name)?.pagination) ?? Number.MAX_SAFE_INTEGER);
   };
   const applyHandler = (doubleClickRow?: Row<DataTableFeatures, BrowserNode>) => {
     const browser = browsers.find(b => b.name === tab);
@@ -198,10 +313,10 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
         </TabsList>
 
         <Flex direction='column' justifyContent='space-between' className={browserPanel}>
-          {browsers.map(({ name, header, footer, emptyMessage, pagination, browser }) => {
+          {browsers.map(({ name, header, footer, emptyMessage, pagination, virtualized, browser }) => {
             const rows = isUseBrowserResult(browser) ? browser.table.getRowModel().rows : [];
             const visibleRows = rows.slice(0, visibleRowCount);
-            const pageSize = pagination?.pageSize;
+            const pageSize = getPageSize(pagination);
             const showMoreLabel = pagination?.loadMoreLabel?.(visibleRows.length, rows.length) ?? 'Show more';
             const columnCount = isUseBrowserResult(browser) ? browser.table.getVisibleLeafColumns().length : 1;
             return (
@@ -219,49 +334,23 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
                           browser.table.setGlobalFilter(value);
                         }}
                       />
-                      <div className={browserTableViewport}>
-                        <Table onKeyDown={e => browser.handleKeyDown(e, applyHandler)}>
-                          <TableBody>
-                            {rows.length ? (
-                              visibleRows.map(row => (
-                                <Fragment key={row.id}>
-                                  {row.original.notSelectable ? (
-                                    <TableRow>
-                                      {row.getVisibleCells().map(cell => (
-                                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                                      ))}
-                                    </TableRow>
-                                  ) : (
-                                    <SelectRow row={row} onDoubleClick={() => applyHandler(row)}>
-                                      {row.getVisibleCells().map(cell => (
-                                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                                      ))}
-                                    </SelectRow>
-                                  )}
-                                </Fragment>
-                              ))
-                            ) : (
-                              <MessageRow message={{ message: emptyMessage ?? 'No results', variant: 'info' }} columnCount={1} />
-                            )}
-                          </TableBody>
-                          {pageSize !== undefined && rows.length > visibleRows.length && (
-                            <TableFooter>
-                              <TableRow>
-                                <TableCell colSpan={columnCount} className={browserLoadMoreCell}>
-                                  <Button
-                                    className={browserLoadMoreButton}
-                                    icon={IvyIcons.Dots}
-                                    aria-label={showMoreLabel}
-                                    onClick={() => setVisibleRowCount(count => count + pageSize)}
-                                  >
-                                    {showMoreLabel}
-                                  </Button>
-                                </TableCell>
-                              </TableRow>
-                            </TableFooter>
-                          )}
-                        </Table>
-                      </div>
+                      <BrowserTable
+                        rows={rows}
+                        visibleRows={visibleRows}
+                        columnCount={columnCount}
+                        emptyMessage={emptyMessage}
+                        virtualized={virtualized}
+                        filterValue={browser.table.state.globalFilter}
+                        handleKeyDown={browser.handleKeyDown}
+                        onDoubleClick={applyHandler}
+                        pageSize={pageSize}
+                        showMoreLabel={showMoreLabel}
+                        onShowMore={() => {
+                          if (pageSize !== undefined) {
+                            setVisibleRowCount(count => count + pageSize);
+                          }
+                        }}
+                      />
                     </>
                   ) : (
                     browser
