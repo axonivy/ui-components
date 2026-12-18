@@ -62,6 +62,9 @@ const clickWhenInteractive = async (user: { click: (element: Element) => Promise
     await expect(element).toHaveStyle({ pointerEvents: 'auto' });
   });
   await user.click(element);
+  if (element.getAttribute('aria-expanded') === 'false') {
+    await waitFor(async () => expect(element).toHaveAttribute('aria-expanded', 'true'));
+  }
 };
 
 Default.test('nested groups keep their conditions and logical operators when a group is removed', async ({ canvas, userEvent }) => {
@@ -122,19 +125,19 @@ Default.test('constant modes hide the editor and preserve conditions when switch
   if (!argument) throw new Error('Expected a condition argument');
   await userEvent.type(argument, 'in.active');
 
-  await userEvent.click(comboboxWithValue(canvas, 'Basic Condition'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Always True' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Basic Condition'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Always True' }));
   await expect(canvas.getByText('true', { exact: true })).toBeVisible();
   await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
   await expect(canvas.queryByRole('button', { name: 'Add Condition' })).not.toBeInTheDocument();
 
-  await userEvent.click(comboboxWithValue(canvas, 'Always True'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Always False' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Always True'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Always False' }));
   await expect(canvas.getByText('false', { exact: true })).toBeVisible();
   await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
 
-  await userEvent.click(comboboxWithValue(canvas, 'Always False'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Basic Condition' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Always False'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Basic Condition' }));
   await expect(canvas.getByDisplayValue('in.active')).toBeVisible();
   await expect(canvas.getByText('in.active == ""')).toBeVisible();
 });

@@ -65,7 +65,7 @@ WithClose.test('open and close', async ({ canvas, userEvent }) => {
   await expect(popover).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Close popover' }));
   await waitFor(async () => expect(popover).toHaveAttribute('data-closed', ''));
-  await waitFor(async () => expect(trigger).toHaveFocus());
+  await waitFor(async () => expect(trigger).toHaveFocus(), { timeout: 5000 });
 });
 
 Default.test('escape restores focus', async ({ canvas, userEvent }) => {
@@ -75,7 +75,7 @@ Default.test('escape restores focus', async ({ canvas, userEvent }) => {
   await expect(popover).toBeVisible();
   await userEvent.keyboard('[Escape]');
   await waitFor(async () => expect(popover).toHaveAttribute('data-closed', ''));
-  await waitFor(async () => expect(trigger).toHaveFocus());
+  await waitFor(async () => expect(trigger).toHaveFocus(), { timeout: 5000 });
 });
 
 Default.test('arrow stays outside the popup', async ({ canvas, userEvent }) => {

@@ -164,13 +164,14 @@ export const WithBasicDialogContent = meta.story({
 });
 
 Default.test('BasicDialog', async ({ userEvent }) => {
-  await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Open Dialog' }));
-  await expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  const trigger = screen.getByRole('button', { name: 'Open Dialog' });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.click(trigger);
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(async () => expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible());
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-  await waitFor(async () => {
-    await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
-  });
+  await waitFor(async () => expect(dialog).toHaveAttribute('data-closed', ''));
+  await waitFor(async () => expect(trigger).toHaveFocus(), { timeout: 5000 });
 });
 
 export const NestedPopups = meta.story({

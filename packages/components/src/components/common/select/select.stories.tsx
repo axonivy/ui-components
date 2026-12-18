@@ -213,11 +213,14 @@ Default.test('select can be handled with keyboard', async ({ canvas, userEvent }
 
   await userEvent.keyboard('[Enter]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('listbox')).toBeVisible());
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'Apple' })).toBeVisible());
   await userEvent.keyboard('[Home][Enter]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'false'));
   await waitFor(async () => expect(select).toHaveTextContent('Apple'));
   await userEvent.keyboard('[Space]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('listbox')).toBeVisible());
 
   const option1 = await screen.findByRole('option', { name: 'Apple' });
   const option2 = screen.getByRole('option', { name: 'Banana' });
@@ -241,6 +244,7 @@ UnknownValue.test('unknown value', async ({ canvas, userEvent }) => {
   await expect(input).toHaveTextContent('grapes');
 
   await userEvent.click(input);
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 
