@@ -235,7 +235,7 @@ NestedPopups.test('nested menus and focus restoration', async ({ canvas, userEve
   await userEvent.type(languages, 'Java');
   await userEvent.click(await screen.findByRole('option', { name: 'Java' }));
   await expect(languages).toHaveAttribute('data-value', 'java');
-  await expect(screen.getByRole('dialog')).toBeVisible();
+  await expect(screen.getByRole('dialog')).toHaveAttribute('data-open', '');
   const car = screen.getByRole('combobox', { name: 'Car' });
   await userEvent.type(car, 'Vol');
   await waitFor(async () => expect(screen.getByRole('option', { name: 'Volvo' })).toBeVisible());

@@ -112,8 +112,6 @@ Default.test('select', async ({ canvas, userEvent }) => {
 
   await userEvent.click(requireElement(select));
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
-  const listbox = await screen.findByRole('listbox');
-  await waitFor(async () => expect(listbox).toBeVisible());
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');

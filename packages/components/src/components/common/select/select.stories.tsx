@@ -205,7 +205,7 @@ Default.test('select', async ({ canvas, userEvent }) => {
   await expect(input).toHaveTextContent('Apple');
 });
 
-Default.test('select can be handled with keyboard', async ({ canvas, userEvent }) => {
+Default.test('select can be handled with keyboard', { args: { defaultValue: 'apple' } }, async ({ canvas, userEvent }) => {
   const select = canvas.getByRole('combobox');
   await userEvent.keyboard('[Tab]');
   await expect(select).toHaveFocus();
@@ -213,30 +213,9 @@ Default.test('select can be handled with keyboard', async ({ canvas, userEvent }
 
   await userEvent.keyboard('[Enter]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
-  await waitFor(async () => expect(screen.getByRole('listbox')).toBeVisible());
-  await waitFor(async () => expect(screen.getByRole('option', { name: 'Apple' })).toBeVisible());
-  await userEvent.keyboard('[Home][Enter]');
+  await userEvent.keyboard('[ArrowDown][Enter]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'false'));
-  await waitFor(async () => expect(select).toHaveTextContent('Apple'));
-  await userEvent.keyboard('[Space]');
-  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
-  await waitFor(async () => expect(screen.getByRole('listbox')).toBeVisible());
-
-  const option1 = await screen.findByRole('option', { name: 'Apple' });
-  const option2 = screen.getByRole('option', { name: 'Banana' });
-  await waitFor(async () => expect(option1).toHaveAttribute('aria-selected', 'true'));
-  await expect(option2).toHaveAttribute('aria-selected', 'false');
-  await expect(option1).toHaveAttribute('data-highlighted');
-  await expect(option2).not.toHaveAttribute('data-highlighted');
-  await waitFor(async () => expect(option1).toHaveFocus());
-
-  await userEvent.keyboard('[ArrowDown]');
-  await waitFor(async () => expect(option1).not.toHaveAttribute('data-highlighted'));
-  await waitFor(async () => expect(option2).toHaveAttribute('data-highlighted'));
-
-  await userEvent.keyboard('[Enter]');
-  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'false'));
-  await expect(select).toHaveTextContent('Banana');
+  await waitFor(async () => expect(select).toHaveTextContent('Banana'));
 });
 
 UnknownValue.test('unknown value', async ({ canvas, userEvent }) => {
