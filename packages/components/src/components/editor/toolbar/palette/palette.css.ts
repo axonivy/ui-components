@@ -2,8 +2,8 @@ import { vars } from '@/styles/theme.css';
 import { style } from '@vanilla-extract/css';
 
 export const palette = style({
-  width: 'min(372px, calc(var(--radix-popover-content-available-width) - 2 * var(--size-2)))',
-  maxHeight: 'min(500px, calc(var(--radix-popover-content-available-height) - 2 * var(--size-2)))',
+  width: 'min(372px, calc(var(--available-width) - 2 * var(--size-2)))',
+  maxHeight: 'min(500px, calc(var(--available-height) - 2 * var(--size-2)))',
   overflowY: 'auto'
 });
 
