@@ -24,6 +24,20 @@ export default defineConfig({
     }
   },
   test: {
+    reporters:
+      process.env.VITEST_JUNIT_REPORT === 'true'
+        ? [
+            'default',
+            [
+              'junit',
+              {
+                outputFile: 'report.xml',
+                classnameTemplate: '{displayName} - {filename}',
+                titleTemplate: '{title} [{displayName}]'
+              }
+            ]
+          ]
+        : undefined,
     projects: [
       'packages/*/vite.config.ts',
       {
