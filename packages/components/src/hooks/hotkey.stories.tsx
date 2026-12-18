@@ -2,7 +2,7 @@ import preview from '../storybook/preview';
 import { expect } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
-import { hotkeyText } from '@/utils/hotkey';
+import { hotkeyText, isMac } from '@/utils/hotkey';
 import { useState } from 'react';
 import { HotkeysProvider, useHotkeys, useHotkeysContext } from 'react-hotkeys-hook';
 import { redoHotkey, undoHotkey, useHotkeyLocalScopes, useRedoHotkey, useUndoHotkey } from './hotkey';
@@ -148,7 +148,8 @@ Default.test('hotkey', async ({ canvas, userEvent }) => {
   const text = canvas.getByText(/Pressed the/);
   await expect(text).toHaveTextContent('0 times');
 
-  await userEvent.keyboard('{Control>}{Alt>}n{/Alt}{/Control}');
+  const modifier = isMac() ? 'Meta' : 'Control';
+  await userEvent.keyboard(`{${modifier}>}{Alt>}n{/Alt}{/${modifier}}`);
   await expect(text).toHaveTextContent('1 times');
 });
 

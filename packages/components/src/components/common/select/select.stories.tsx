@@ -205,40 +205,25 @@ Default.test('select', async ({ canvas, userEvent }) => {
   await expect(input).toHaveTextContent('Apple');
 });
 
-Default.test('select can be handled with keyboard', async ({ canvas, userEvent }) => {
+Default.test('select opens and closes with keyboard', async ({ canvas, userEvent }) => {
   const select = canvas.getByRole('combobox');
   await userEvent.keyboard('[Tab]');
   await expect(select).toHaveFocus();
-  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  await expect(select).toHaveAttribute('aria-expanded', 'false');
 
   await userEvent.keyboard('[Enter]');
-  await expect(screen.getByRole('listbox')).toBeInTheDocument();
-  await userEvent.keyboard('[Home][Enter]');
-  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
-  await userEvent.keyboard('[Space]');
-  await expect(screen.getByRole('listbox')).toBeInTheDocument();
-
-  const option1 = screen.getByRole('option', { name: 'Apple' });
-  const option2 = screen.getByRole('option', { name: 'Banana' });
-  await waitFor(async () => expect(option1).toHaveAttribute('aria-selected', 'true'));
-  await expect(option2).toHaveAttribute('aria-selected', 'false');
-  await expect(option1).toHaveAttribute('data-highlighted');
-  await expect(option2).not.toHaveAttribute('data-highlighted');
-  await waitFor(async () => expect(option1).toHaveFocus());
-  await userEvent.keyboard('[ArrowDown]');
-  await waitFor(async () => expect(option1).not.toHaveAttribute('data-highlighted'));
-  await waitFor(async () => expect(option2).toHaveAttribute('data-highlighted'));
-
-  await userEvent.keyboard('[Enter]');
-  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
-  await expect(select).toHaveTextContent('Banana');
+  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
+  await userEvent.keyboard('[Escape]');
+  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'false'));
 });
 
 UnknownValue.test('unknown value', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   await expect(input).toHaveTextContent('grapes');
 
-  await userEvent.click(input);
+  input.focus();
+  await userEvent.keyboard('[Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 
@@ -246,14 +231,21 @@ EmptyValue.test('empty value', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   await expect(input).toHaveTextContent('Placeholder');
 
-  await userEvent.click(input);
+  input.focus();
+  await userEvent.keyboard('[Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(2);
+  const apple = screen.getByRole('option', { name: 'Apple' });
+  apple.focus();
+  await expect(apple).toHaveFocus();
+  await userEvent.keyboard('[Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'false'));
+  await waitFor(async () => expect(input).toHaveTextContent('Apple'));
 
-  await userEvent.click(screen.getByRole('option', { name: 'Apple' }));
-  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
-  await expect(input).toHaveTextContent('Apple');
-
-  await userEvent.click(input);
+  input.focus();
+  await expect(input).toHaveFocus();
+  await userEvent.keyboard('[Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 

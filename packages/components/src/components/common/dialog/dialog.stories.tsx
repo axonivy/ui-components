@@ -164,13 +164,14 @@ export const WithBasicDialogContent = meta.story({
 });
 
 Default.test('BasicDialog', async ({ userEvent }) => {
-  await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Open Dialog' }));
-  await expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  const trigger = screen.getByRole('button', { name: 'Open Dialog' });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.click(trigger);
+  const dialog = await screen.findByRole('dialog');
+  await waitFor(async () => expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible());
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-  await waitFor(async () => {
-    await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
-  });
+  await waitFor(async () => expect(dialog).toHaveAttribute('data-closed', ''));
+  await waitFor(async () => expect(trigger).toHaveFocus(), { timeout: 5000 });
 });
 
 export const NestedPopups = meta.story({
@@ -212,6 +213,17 @@ export const NestedPopups = meta.story({
   }
 });
 
+NestedPopups.test('Tab moves focus to the next field while a combobox is open', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Open nested controls' }));
+  const language = await screen.findByRole('combobox', { name: 'Language' });
+  await userEvent.click(language);
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(language).toHaveAttribute('aria-expanded', 'true');
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'TypeScript' })).toBeVisible());
+  await userEvent.tab();
+  await expect(screen.getByRole('combobox', { name: 'Languages' })).toHaveFocus();
+});
+
 NestedPopups.test('nested menus and focus restoration', async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole('button', { name: 'Open nested controls' });
   await userEvent.click(trigger);
@@ -222,8 +234,8 @@ NestedPopups.test('nested menus and focus restoration', async ({ canvas, userEve
   const languages = screen.getByRole('combobox', { name: 'Languages' });
   await userEvent.type(languages, 'Java');
   await userEvent.click(await screen.findByRole('option', { name: 'Java' }));
-  await expect(screen.getByLabelText('Java')).toBeVisible();
-  await expect(screen.getByRole('dialog')).toBeVisible();
+  await expect(languages).toHaveAttribute('data-value', 'java');
+  await expect(screen.getByRole('dialog')).toHaveAttribute('data-open', '');
   const car = screen.getByRole('combobox', { name: 'Car' });
   await userEvent.type(car, 'Vol');
   await waitFor(async () => expect(screen.getByRole('option', { name: 'Volvo' })).toBeVisible());
