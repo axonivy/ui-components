@@ -149,6 +149,7 @@ const PaginationBrowser = () => {
     { value: 'Other 3', info: 'Function', children: [] }
   ]);
   const fractional = useBrowser(paginationData);
+  const [appliedValue, setAppliedValue] = useState('');
   return (
     <>
       <BrowsersView
@@ -175,8 +176,11 @@ const PaginationBrowser = () => {
             pagination: { pageSize: 1.5 }
           }
         ]}
-        apply={() => {}}
+        apply={(_browserName, result) => setAppliedValue(result?.value ?? '')}
       />
+      <div role='status' aria-label='Applied value'>
+        {appliedValue}
+      </div>
     </>
   );
 };
@@ -216,6 +220,16 @@ Pagination.test('supports pagination and filtering', async ({ canvas, userEvent 
   await expect(canvas.getByRole('button', { name: 'Load more (2/5)' })).toBeVisible();
 });
 
+Pagination.test('supports keyboard navigation across pages', async ({ canvas, userEvent }) => {
+  const table = canvas.getByRole('table');
+  table.focus();
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+  const selectedRow = await canvas.findByRole('row', { name: 'Page Item 3 Function' });
+  await expect(selectedRow).toHaveAttribute('data-state', 'selected');
+  await userEvent.keyboard('{Enter}');
+  await expect(canvas.getByRole('status', { name: 'Applied value' })).toHaveTextContent('Page Item 3');
+});
+
 const virtualizedData: Array<BrowserNode> = Array.from({ length: 500 }, (_, index) => ({
   value: `Virtual Item ${index + 1}`,
   info: 'Function',
@@ -235,10 +249,18 @@ export const Virtualized = meta.story({
   render: () => <VirtualizedBrowser />
 });
 
-Virtualized.test('renders, scrolls, and filters virtualized rows', async ({ canvas, userEvent }) => {
+Virtualized.test('renders, navigates, scrolls, and filters virtualized rows', async ({ canvas, userEvent }) => {
   await expect(canvas.getByText('Virtual Item 1')).toBeVisible();
   await expect(canvas.queryByText('Virtual Item 500')).not.toBeInTheDocument();
   expect(canvas.getAllByRole('row').length).toBeLessThan(virtualizedData.length);
+
+  const table = canvas.getByRole('table');
+  table.focus();
+  for (let index = 0; index < 80; index++) {
+    await userEvent.keyboard('{ArrowDown}');
+  }
+  const selectedRow = await canvas.findByRole('row', { name: 'Virtual Item 80 Function' });
+  await expect(selectedRow).toHaveAttribute('data-state', 'selected');
 
   const viewport = canvas.getByRole('table').parentElement?.parentElement;
   if (viewport === null || viewport === undefined) {

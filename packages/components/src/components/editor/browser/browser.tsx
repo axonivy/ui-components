@@ -128,6 +128,7 @@ type BrowserTableProps = {
   filterValue: string;
   handleKeyDown: ReturnType<typeof useBrowser>['handleKeyDown'];
   onDoubleClick: (row: Row<DataTableFeatures, BrowserNode>) => void;
+  onRevealRow: (index: number) => void;
   pageSize?: number;
   showMoreLabel: string;
   onShowMore: () => void;
@@ -142,12 +143,15 @@ const BrowserTable = ({
   filterValue,
   handleKeyDown,
   onDoubleClick,
+  onRevealRow,
   pageSize,
   showMoreLabel,
   onShowMore
 }: BrowserTableProps) => {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const pendingScrollIndexRef = useRef<number | undefined>(undefined);
   useEffect(() => {
+    pendingScrollIndexRef.current = undefined;
     if (virtualized) {
       viewportRef.current?.scrollTo({ top: 0 });
     }
@@ -158,6 +162,13 @@ const BrowserTable = ({
     estimateSize: () => 32,
     overscan: 20
   });
+  useEffect(() => {
+    const index = pendingScrollIndexRef.current;
+    if (virtualized && index !== undefined && index < visibleRows.length) {
+      virtualizer.scrollToIndex(index, { align: 'auto' });
+      pendingScrollIndexRef.current = undefined;
+    }
+  }, [virtualized, visibleRows.length, virtualizer]);
   const virtualItems = virtualized ? virtualizer.getVirtualItems() : [];
   const topPadding = virtualItems[0]?.start ?? 0;
   const lastVirtualItem = virtualItems.at(-1);
@@ -169,7 +180,24 @@ const BrowserTable = ({
       })
     : visibleRows.map((row, index) => ({ row, index }));
   const handleBrowserKeyDown: NonNullable<ComponentProps<typeof Table>['onKeyDown']> = event => {
-    handleKeyDown(event, onDoubleClick);
+    handleKeyDown(event, onDoubleClick, row => {
+      const index = rows.findIndex(candidate => candidate.id === row.id);
+      if (index < 0) {
+        return;
+      }
+      if (index >= visibleRows.length) {
+        if (pageSize !== undefined) {
+          if (virtualized) {
+            pendingScrollIndexRef.current = index;
+          }
+          onRevealRow(index);
+        }
+        return;
+      }
+      if (virtualized) {
+        virtualizer.scrollToIndex(index, { align: 'auto' });
+      }
+    });
   };
 
   return (
@@ -343,6 +371,13 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
                         filterValue={browser.table.state.globalFilter}
                         handleKeyDown={browser.handleKeyDown}
                         onDoubleClick={applyHandler}
+                        onRevealRow={index => {
+                          if (pageSize === undefined || index < visibleRowCount) {
+                            return;
+                          }
+                          const requiredRowCount = Math.ceil((index + 1) / pageSize) * pageSize;
+                          setVisibleRowCount(count => Math.max(count, requiredRowCount));
+                        }}
                         pageSize={pageSize}
                         showMoreLabel={showMoreLabel}
                         onShowMore={() => {
