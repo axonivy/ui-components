@@ -55,7 +55,7 @@ Default.test('toggle', async ({ canvas, userEvent }) => {
 
 Default.test('toggle by label', async ({ canvas, userEvent }) => {
   const radios = canvas.getAllByRole('radio');
-  const secondRadio = canvas.getByLabelText('Option Two');
+  const secondRadio = canvas.getByRole('radio', { name: 'Option Two' });
 
   await expect(secondRadio).toBe(radios.at(1));
   await userEvent.click(secondRadio);

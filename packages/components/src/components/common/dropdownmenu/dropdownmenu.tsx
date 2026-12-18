@@ -28,6 +28,7 @@ function DropdownMenuContent({
   collisionPadding = 4,
   align,
   side,
+  children,
   ...props
 }: DropdownMenuContentProps) {
   return (
@@ -40,7 +41,9 @@ function DropdownMenuContent({
           className
         )}
         {...props}
-      />
+      >
+        <DropdownMenuPrimitive.List>{children}</DropdownMenuPrimitive.List>
+      </DropdownMenuPrimitive.Popup>
       </DropdownMenuPrimitive.Positioner>
     </DropdownMenuPrimitive.Portal>
   );
@@ -141,6 +144,7 @@ function DropdownMenuSubContent({
   className,
   sideOffset = 6,
   collisionPadding = 4,
+  children,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Popup> & Pick<ComponentProps<typeof DropdownMenuPrimitive.Positioner>, 'sideOffset' | 'collisionPadding'>) {
   return (
@@ -152,7 +156,9 @@ function DropdownMenuSubContent({
         className
       )}
       {...props}
-    />
+    >
+      <DropdownMenuPrimitive.List>{children}</DropdownMenuPrimitive.List>
+    </DropdownMenuPrimitive.Popup>
     </DropdownMenuPrimitive.Positioner>
   );
 }

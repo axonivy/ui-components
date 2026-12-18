@@ -36,10 +36,8 @@ Default.test('toggle', async ({ canvas, userEvent }) => {
 });
 
 Default.test('toggle by label', async ({ canvas, userEvent }) => {
-  const input = canvas.getByRole('switch');
+  const input = canvas.getByRole('switch', { name: 'Airplane Mode' });
   await expect(input).not.toBeChecked();
-
-  await expect(canvas.getByLabelText('Airplane Mode')).toBe(input);
   await userEvent.click(input);
   await expect(input).toBeChecked();
 });
