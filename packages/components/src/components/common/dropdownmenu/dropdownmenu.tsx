@@ -103,14 +103,8 @@ function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps
   );
 }
 
-function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.GroupLabel>) {
-  return (
-    <DropdownMenuPrimitive.GroupLabel
-      data-slot='dropdown-menu-label'
-      className={cn('flex items-center gap-1 px-2 py-1.5 font-semibold', className)}
-      {...props}
-    />
-  );
+function DropdownMenuLabel({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot='dropdown-menu-label' className={cn('flex items-center gap-1 px-2 py-1.5 font-semibold', className)} {...props} />;
 }
 
 function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {

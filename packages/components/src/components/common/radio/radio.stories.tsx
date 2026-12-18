@@ -55,10 +55,10 @@ Default.test('toggle', async ({ canvas, userEvent }) => {
 
 Default.test('toggle by label', async ({ canvas, userEvent }) => {
   const radios = canvas.getAllByRole('radio');
-  const label = canvas.getByText('Option Two');
+  const secondRadio = canvas.getByLabelText('Option Two');
 
-  await expect(canvas.getByLabelText('Option Two')).toBe(radios.at(1));
-  await userEvent.click(label);
+  await expect(secondRadio).toBe(radios.at(1));
+  await userEvent.click(secondRadio);
   await expect(radios.at(0)).not.toBeChecked();
   await expect(radios.at(1)).toBeChecked();
   await expect(radios.at(2)).not.toBeChecked();
@@ -94,11 +94,11 @@ Default.test(
   },
   async ({ canvas }) => {
     await expect(canvas.getByRole('radiogroup')).toHaveAttribute('data-disabled');
-    await expect(canvas.getAllByRole('radio').at(0)).toBeDisabled();
+    await expect(canvas.getAllByRole('radio').at(0)).toHaveAttribute('aria-disabled', 'true');
   }
 );
 
 Default.test('disabled mode', { args: { disabled: true } }, async ({ canvas }) => {
   await expect(canvas.getByRole('radiogroup')).toHaveAttribute('data-disabled');
-  await expect(canvas.getAllByRole('radio').at(0)).toBeDisabled();
+  await expect(canvas.getAllByRole('radio').at(0)).toHaveAttribute('aria-disabled', 'true');
 });

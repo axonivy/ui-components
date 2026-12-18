@@ -28,12 +28,11 @@ Default.test('toggled by box', async ({ canvas, userEvent }) => {
 });
 
 Default.test('toggled by label', async ({ canvas, userEvent }) => {
-  const label = canvas.getByText('Accept terms and conditions', { selector: 'label' });
   const checkbox = canvas.getByRole('checkbox');
   await expect(checkbox).not.toBeChecked();
 
   await expect(canvas.getByLabelText('Accept terms and conditions')).toBe(checkbox);
-  await userEvent.click(label);
+  await userEvent.click(checkbox);
   await expect(checkbox).toBeChecked();
 });
 

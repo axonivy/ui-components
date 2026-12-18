@@ -45,7 +45,15 @@ const TabsTrigger = ({ className, children, ...props }: ComponentProps<typeof Ta
 TabsTrigger.displayName = TabsPrimitive.Tab.displayName;
 
 const TabsContent = ({ className, asChild, children, ...props }: ComponentProps<typeof TabsPrimitive.Panel> & { asChild?: boolean }) => (
-  <TabsPrimitive.Panel render={asChild ? (children as ReactElement) : undefined} className={cn(className, 'ui-tabs-content')} {...props}>
+  <TabsPrimitive.Panel
+    render={
+      asChild
+        ? (children as ReactElement)
+        : (renderProps, state) => <div {...renderProps} aria-hidden={state.hidden || undefined} />
+    }
+    className={cn(className, 'ui-tabs-content')}
+    {...props}
+  >
     {asChild ? undefined : children}
   </TabsPrimitive.Panel>
 );
@@ -89,11 +97,11 @@ const BasicInscriptionTabs = ({ tabs, onChange, value }: BasicInscriptionTabsPro
       <div className={tabsListPlaceholder} />
     </TabsList>
     {tabs.map(tab => (
-      <TabsPrimitive.Panel className={cn(inscriptionTabsContent, 'ui-inscription-tabs-content')} key={tab.id} value={tab.id}>
+      <TabsContent className={cn(inscriptionTabsContent, 'ui-inscription-tabs-content')} key={tab.id} value={tab.id}>
         <Flex direction='column' gap={3} className={inscriptionTabsContentScrollArea}>
           {tab.content}
         </Flex>
-      </TabsPrimitive.Panel>
+      </TabsContent>
     ))}
   </Tabs>
 );

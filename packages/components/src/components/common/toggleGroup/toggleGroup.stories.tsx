@@ -52,19 +52,19 @@ export const OnlyIcon = meta.story({
 });
 
 Default.test('single selection and callback', { args: { onValueChange: fn() } }, async ({ canvas, userEvent, args }) => {
-  const [first, second] = canvas.getAllByRole('radio');
+  const [first, second] = canvas.getAllByRole('button');
   if (!first || !second) throw new Error('Expected two toggle items');
   await userEvent.click(first);
-  await expect(first).toBeChecked();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
   await expect(args.onValueChange).toHaveBeenLastCalledWith('data-class');
   await userEvent.click(second);
-  await expect(first).not.toBeChecked();
-  await expect(second).toBeChecked();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
   await expect(args.onValueChange).toHaveBeenLastCalledWith('business-data-class');
 });
 
 Default.test('disabled group', { args: { disabled: true } }, async ({ canvas }) => {
-  for (const item of canvas.getAllByRole('radio')) {
+  for (const item of canvas.getAllByRole('button')) {
     await expect(item).toBeDisabled();
   }
 });

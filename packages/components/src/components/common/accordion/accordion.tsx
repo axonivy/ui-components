@@ -76,17 +76,17 @@ function AccordionTrigger({ state, control, headerClassName, className, children
         )}
         {...props}
       >
-        <Flex alignItems='center' gap={2}>
+        <Flex alignItems='center' gap={2} className='flex-1'>
           {children}
           {state}
         </Flex>
-      </AccordionPrimitive.Trigger>
-      {control && control({ className: 'group-not-has-data-[panel-open]:hidden' })}
-      <AccordionPrimitive.Trigger render={<IvyIcon
+        <IvyIcon
           data-slot='accordion-trigger-icon'
           icon={IvyIcons.Chevron}
-          className='cursor-pointer px-3 text-base! data-panel-open:rotate-90'
-        />} />
+          className='px-3 text-base! data-panel-open:rotate-90'
+        />
+      </AccordionPrimitive.Trigger>
+      {control && control({ className: 'group-not-has-data-[panel-open]:hidden' })}
     </AccordionPrimitive.Header>
   );
 }
