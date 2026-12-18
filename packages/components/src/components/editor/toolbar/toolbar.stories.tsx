@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, fn } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { Field } from '@/components/common/field/field';
 import { Flex } from '@/components/common/flex/flex';
@@ -76,7 +77,7 @@ export const Default = meta.story({
             <PopoverArrow />
           </PopoverContent>
         </Popover>
-        <Button icon={IvyIcons.LayoutSidebarRightCollapse} size='large' onClick={sideBarCollapse} />
+        <Button icon={IvyIcons.LayoutSidebarRightCollapse} size='large' onClick={sideBarCollapse} aria-label='Collapse sidebar' />
       </Flex>
     </Toolbar>
   )
@@ -94,3 +95,8 @@ export const WithTitle = meta.story(() => (
     </Flex>
   </Toolbar>
 ));
+
+Default.test('sidebar action', { args: { sideBarCollapse: fn() } }, async ({ canvas, userEvent, args }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Collapse sidebar' }));
+  await expect(args.sideBarCollapse).toHaveBeenCalledOnce();
+});

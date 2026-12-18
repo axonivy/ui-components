@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { IvyIcons } from '@axonivy/ui-icons';
@@ -171,4 +172,17 @@ export const RadioGroup = meta.story({
       </DropdownMenu>
     );
   }
+});
+
+Checkboxes.test('checkbox selection persists when reopened', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+  await expect(screen.getByRole('menuitemcheckbox', { name: 'Activity Bar' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' })).toBeChecked();
+  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' }));
+  await waitFor(async () => {
+    await expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+  await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+  await expect(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' })).not.toBeChecked();
+  await userEvent.keyboard('{Escape}');
 });
