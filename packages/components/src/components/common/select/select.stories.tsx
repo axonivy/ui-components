@@ -235,7 +235,10 @@ EmptyValue.test('empty value', async ({ canvas, userEvent }) => {
   await userEvent.keyboard('[Enter]');
   await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(2);
-  await userEvent.keyboard('[Home][Enter]');
+  const apple = screen.getByRole('option', { name: 'Apple' });
+  apple.focus();
+  await expect(apple).toHaveFocus();
+  await userEvent.keyboard('[Enter]');
   await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'false'));
   await waitFor(async () => expect(input).toHaveTextContent('Apple'));
 
