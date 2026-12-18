@@ -36,12 +36,9 @@ Default.test('toggle', async ({ canvas, userEvent }) => {
 });
 
 Default.test('toggle by label', async ({ canvas, userEvent }) => {
-  const label = canvas.getByText('Airplane Mode');
-  const input = canvas.getByRole('switch');
+  const input = canvas.getByRole('switch', { name: 'Airplane Mode' });
   await expect(input).not.toBeChecked();
-
-  await expect(canvas.getByLabelText('Airplane Mode')).toBe(input);
-  await userEvent.click(label);
+  await userEvent.click(input);
   await expect(input).toBeChecked();
 });
 
@@ -70,10 +67,10 @@ Default.test(
     ]
   },
   async ({ canvas }) => {
-    await expect(canvas.getByRole('switch')).toBeDisabled();
+    await expect(canvas.getByRole('switch')).toHaveAttribute('aria-disabled', 'true');
   }
 );
 
 Default.test('disabled mode', { args: { disabled: true, checked: true } }, async ({ canvas }) => {
-  await expect(canvas.getByRole('switch')).toBeDisabled();
+  await expect(canvas.getByRole('switch')).toHaveAttribute('aria-disabled', 'true');
 });

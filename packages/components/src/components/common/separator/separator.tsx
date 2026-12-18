@@ -1,16 +1,19 @@
 import { cn } from '@/utils/class-name';
-import * as SeparatorPrimitive from '@radix-ui/react-separator';
+import { Separator as SeparatorPrimitive } from '@base-ui/react/separator';
 import type { ComponentProps } from 'react';
 
-/**
- * Separator, based on {@link https://www.radix-ui.com/docs/primitives/components/separator | Radix UI Separator}
- */
-function Separator({ className, orientation = 'horizontal', decorative = true, ...props }: ComponentProps<typeof SeparatorPrimitive.Root>) {
+/** Separator, built with Base UI. */
+type SeparatorProps = Omit<ComponentProps<typeof SeparatorPrimitive>, 'role' | 'aria-hidden'> & {
+  decorative?: boolean;
+};
+
+function Separator({ className, orientation = 'horizontal', decorative = true, ...props }: SeparatorProps) {
   return (
-    <SeparatorPrimitive.Root
+    <SeparatorPrimitive
       data-slot='separator'
-      decorative={decorative}
       orientation={orientation}
+      role={decorative ? 'presentation' : 'separator'}
+      aria-hidden={decorative ? true : undefined}
       className={cn(
         'bg-n200 data-[orientation=horizontal]:my-4 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:mx-4 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px',
         className,

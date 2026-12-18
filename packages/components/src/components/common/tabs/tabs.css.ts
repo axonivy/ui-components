@@ -58,13 +58,13 @@ export const tabsTriggerSeparator = style({
       height: '1.2rem',
       marginInline: 'unset'
     },
-    '.ui-tabs-trigger[data-state="active"] &': {
+    '.ui-tabs-trigger[data-active] &': {
       display: 'none'
     },
     '.ui-tabs-trigger:nth-last-child(2) &': {
       display: 'none'
     },
-    '.ui-tabs-trigger:has(+ .ui-tabs-trigger[data-state="active"]) &': {
+    '.ui-tabs-trigger:has(+ .ui-tabs-trigger[data-active]) &': {
       display: 'none'
     }
   }
@@ -88,7 +88,7 @@ export const tabsTrigger = style({
     boxShadow: vars.shadow.focus
   },
   selectors: {
-    '&[data-state="active"]': {
+    '&[data-active]': {
       fontWeight: 600,
       color: vars.color.body,
       borderBottom: `1px solid ${vars.color.body}`
@@ -98,14 +98,14 @@ export const tabsTrigger = style({
       borderRight: vars.border.basic,
       justifyContent: 'normal'
     },
-    '&[data-orientation="vertical"][data-state="active"]': {
+    '&[data-orientation="vertical"][data-active]': {
       borderRight: `1px solid ${vars.color.body}`
     },
     [`${tabs.classNames.variants.variant.slim} &`]: {
       padding: '6px 1px',
       fontWeight: 'normal'
     },
-    [`${tabs.classNames.variants.variant.slim} &:not([data-state="active"])`]: {
+    [`${tabs.classNames.variants.variant.slim} &:not([data-active])`]: {
       borderBottom: '1px solid transparent'
     },
     [`${tabs.classNames.variants.variant.inscription} &`]: {
@@ -117,7 +117,7 @@ export const tabsTrigger = style({
       lineHeight: '1',
       userSelect: 'none'
     },
-    [`${tabs.classNames.variants.variant.inscription} &[data-state="active"]`]: {
+    [`${tabs.classNames.variants.variant.inscription} &[data-active]`]: {
       backgroundColor: vars.color.background,
       borderTop: vars.border.basic,
       borderRadius: `${vars.border.r2} ${vars.border.r2} 0 0`,
@@ -134,21 +134,21 @@ export const tabsTrigger = style({
     [`${tabs.classNames.variants.variant.inscription} &:hover`]: {
       color: vars.color.p300
     },
-    [`${tabs.classNames.variants.variant.inscription} &[data-state="inactive"]`]: {
+    [`${tabs.classNames.variants.variant.inscription} &[data-inactive]`]: {
       borderBottom: vars.border.basic
     }
   },
   '@container': {
     [`${tabsListContainer} (width <= 16rem)`]: {
       selectors: {
-        '[data-tabs="many"] &[data-state="active"]': {
+        '[data-tabs="many"] &[data-active]': {
           minWidth: '1.65rem'
         }
       }
     },
     [`${tabsListContainer} (width <= 13rem)`]: {
       selectors: {
-        '[data-tabs="few"] &[data-state="active"]': {
+        '[data-tabs="few"] &[data-active]': {
           minWidth: '1.65rem'
         }
       }
@@ -189,21 +189,21 @@ export const inscriptionTabsTriggerLabel = style({
   '@container': {
     [`${tabsTriggerContainer} (width <= 6.5rem)`]: {
       selectors: {
-        '.ui-inscription-tabs-trigger:not([data-state="active"]) &': {
+        '.ui-inscription-tabs-trigger:not([data-active]) &': {
           display: 'none'
         }
       }
     },
     [`${tabsListContainer} (width <= 16rem)`]: {
       selectors: {
-        '[data-tabs="many"] .ui-inscription-tabs-trigger[data-state="active"] &': {
+        '[data-tabs="many"] .ui-inscription-tabs-trigger[data-active] &': {
           display: 'none'
         }
       }
     },
     [`${tabsListContainer} (width <= 13rem)`]: {
       selectors: {
-        '[data-tabs="few"] .ui-inscription-tabs-trigger[data-state="active"] &': {
+        '[data-tabs="few"] .ui-inscription-tabs-trigger[data-active] &': {
           display: 'none'
         }
       }
@@ -224,7 +224,7 @@ export const inscriptionTabsContent = style({
   minHeight: 0,
   overflow: 'hidden',
   selectors: {
-    '&[data-state="active"]': {
+    '&[data-active]': {
       flex: 1,
       padding: vars.size.s2
     }

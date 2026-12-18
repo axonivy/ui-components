@@ -3,13 +3,11 @@ import { type IvyIconProps, IvyIcon } from '@/components/common/icon/icon';
 import { Label } from '@/components/common/label/label';
 import { useReadonly } from '@/context/useReadonly';
 import { cn } from '@/utils/class-name';
-import * as SwitchPrimitives from '@radix-ui/react-switch';
+import { Switch as SwitchPrimitives } from '@base-ui/react/switch';
 import type { ComponentProps } from 'react';
 import { type SwitchVariants, root, switchSize, thumb, thumbIcon } from './switch.css';
 
-/**
- * Switch, based on {@link https://www.radix-ui.com/docs/primitives/components/switch | Radix UI Switch}
- */
+/** Switch, built with Base UI. */
 const Switch = ({
   size,
   icon,

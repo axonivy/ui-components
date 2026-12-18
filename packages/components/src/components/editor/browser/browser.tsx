@@ -174,8 +174,7 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
 
         <Flex direction='column' justifyContent='space-between' className={browserPanel}>
           {browsers.map(({ name, header, footer, emptyMessage, browser }) => (
-            <TabsContent key={name} value={name} asChild>
-              <Flex direction='column' className={browserTabContent}>
+            <TabsContent key={name} value={name} className={browserTabContent}>
                 {header}
                 {isUseBrowserResult(browser) ? (
                   <>
@@ -217,7 +216,6 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
                   browser
                 )}
                 {footer}
-              </Flex>
             </TabsContent>
           ))}
           <BasicCollapsible label={options?.info?.label ?? 'Info'} defaultOpen={options?.info?.defaultOpen} style={{ maxHeight: 50 }}>

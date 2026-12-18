@@ -3,7 +3,7 @@ import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { DropdownMenuCheckboxItemProps } from '@radix-ui/react-dropdown-menu';
+import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import {
   DropdownMenu,
@@ -122,7 +122,7 @@ export const Default = meta.story({
   }
 });
 
-type Checked = DropdownMenuCheckboxItemProps['checked'];
+type Checked = ComponentProps<typeof DropdownMenuCheckboxItem>['checked'];
 
 export const Checkboxes = meta.story({
   render: props => {
@@ -175,14 +175,15 @@ export const RadioGroup = meta.story({
 });
 
 Checkboxes.test('checkbox selection persists when reopened', async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+  const trigger = canvas.getByRole('button', { name: 'Open' });
+  await userEvent.click(trigger);
+  await waitFor(async () => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
   await expect(screen.getByRole('menuitemcheckbox', { name: 'Activity Bar' })).toHaveAttribute('aria-disabled', 'true');
   await expect(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' })).toBeChecked();
   await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' }));
-  await waitFor(async () => {
-    await expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-  });
-  await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+  await expect(canvas.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.click(trigger);
+  await waitFor(async () => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
   await expect(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' })).not.toBeChecked();
   await userEvent.keyboard('{Escape}');
 });

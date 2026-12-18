@@ -317,14 +317,14 @@ Default.test('info provider - lazy loaded', async ({ canvas, userEvent }) => {
 Default.test('header', async ({ canvas, userEvent }) => {
   await expect(canvas.getByRole('checkbox', { name: 'You can also render a checkbox in the header' })).toBeVisible();
   await userEvent.click(canvas.getByRole('tab', { name: 'Attribute' }));
-  await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
+  await waitFor(() => expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument());
   await expect(canvas.getByText(`Info: Lazy loaded row 'requester (User)'`)).toBeInTheDocument();
 });
 
 Default.test('footer', async ({ canvas, userEvent }) => {
   await expect(canvas.getByRole('checkbox', { name: 'You can also render a checkbox in the footer' })).toBeVisible();
   await userEvent.click(canvas.getByRole('tab', { name: 'Attribute' }));
-  await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
+  await waitFor(() => expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument());
 });
 
 Default.test('filter on different browsers', async ({ canvas, userEvent }) => {

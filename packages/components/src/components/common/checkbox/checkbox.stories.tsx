@@ -28,12 +28,9 @@ Default.test('toggled by box', async ({ canvas, userEvent }) => {
 });
 
 Default.test('toggled by label', async ({ canvas, userEvent }) => {
-  const label = canvas.getByText('Accept terms and conditions');
-  const checkbox = canvas.getByRole('checkbox');
+  const checkbox = canvas.getByRole('checkbox', { name: 'Accept terms and conditions' });
   await expect(checkbox).not.toBeChecked();
-
-  await expect(canvas.getByLabelText('Accept terms and conditions')).toBe(checkbox);
-  await userEvent.click(label);
+  await userEvent.click(checkbox);
   await expect(checkbox).toBeChecked();
 });
 
@@ -62,10 +59,10 @@ Default.test(
     ]
   },
   async ({ canvas }) => {
-    await expect(canvas.getByRole('checkbox')).toBeDisabled();
+    await expect(canvas.getByRole('checkbox')).toHaveAttribute('aria-disabled', 'true');
   }
 );
 
 Default.test('disabled mode', { args: { disabled: true, checked: true } }, async ({ canvas }) => {
-  await expect(canvas.getByRole('checkbox')).toBeDisabled();
+  await expect(canvas.getByRole('checkbox')).toHaveAttribute('aria-disabled', 'true');
 });

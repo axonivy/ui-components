@@ -1,4 +1,4 @@
-import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
+import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
 
 import { Field, useField } from '@/components/common/field/field';
 import { IvyIcon } from '@/components/common/icon/icon';
@@ -9,7 +9,7 @@ import { IvyIcons } from '@axonivy/ui-icons';
 import type { ComponentProps } from 'react';
 
 /**
- * Checkbox, based on {@link https://www.radix-ui.com/docs/primitives/components/checkbox | Radix UI Checkbox}
+ * Checkbox, built with Base UI
  * Use the {@link BasicCheckbox} component for a Checkbox with a label
  */
 function Checkbox({ disabled, className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
@@ -19,7 +19,7 @@ function Checkbox({ disabled, className, ...props }: ComponentProps<typeof Check
     <CheckboxPrimitive.Root
       data-slot='checkbox'
       className={cn(
-        'flex size-4.25 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border-basic bg-n25 enabled:hover:border-border-active enabled:hover:bg-p50 enabled:focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-75 data-[state=checked]:border-border-active data-[state=checked]:bg-p50',
+        'flex size-4.25 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border-basic bg-n25 enabled:hover:border-border-active enabled:hover:bg-p50 enabled:focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-75 data-checked:border-border-active data-checked:bg-p50',
         className,
         'ui-checkbox'
       )}

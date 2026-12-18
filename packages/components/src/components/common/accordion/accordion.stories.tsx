@@ -147,16 +147,16 @@ export const Basic = meta.story({
 Default.test('Opens one panel at a time', async ({ canvas, userEvent }) => {
   const items = canvas.getAllByRole('button');
   await expect(items).toHaveLength(3);
-  await expect(items.at(0)).toHaveAttribute('data-state', 'closed');
+  await expect(items.at(0)).toHaveAttribute('aria-expanded', 'false');
   await expect(canvas.queryByRole('region')).not.toBeInTheDocument();
 
   await userEvent.click(canvas.getByRole('button', { name: 'Is it accessible?' }));
-  await expect(items.at(0)).toHaveAttribute('data-state', 'open');
+  await expect(items.at(0)).toHaveAttribute('aria-expanded', 'true');
   await expect(canvas.getByRole('region')).toHaveTextContent('WAI-ARIA design pattern');
 
   await userEvent.click(canvas.getByRole('button', { name: 'Is it styled?' }));
-  await expect(items.at(0)).toHaveAttribute('data-state', 'closed');
-  await expect(items.at(1)).toHaveAttribute('data-state', 'open');
+  await expect(items.at(0)).toHaveAttribute('aria-expanded', 'false');
+  await expect(items.at(1)).toHaveAttribute('aria-expanded', 'true');
   await expect(canvas.getByRole('region', { name: 'Is it styled?' })).toHaveTextContent('default styles');
 });
 
@@ -171,11 +171,11 @@ Default.test('Toggles a panel with the keyboard', async ({ canvas, userEvent }) 
   await expect(items.at(1)).toHaveFocus();
 
   await userEvent.keyboard('[Enter]');
-  await expect(items.at(1)).toHaveAttribute('data-state', 'open');
+  await expect(items.at(1)).toHaveAttribute('aria-expanded', 'true');
   await expect(canvas.getByRole('region')).toHaveTextContent('default styles');
 
   await userEvent.keyboard('[Space]');
-  await expect(items.at(1)).toHaveAttribute('data-state', 'closed');
+  await expect(items.at(1)).toHaveAttribute('aria-expanded', 'false');
 });
 
 State.test('Shows configured, warning, and error states', async ({ canvas }) => {

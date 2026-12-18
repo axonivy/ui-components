@@ -1,7 +1,7 @@
 import { cn } from '@/utils/class-name';
-import { Slot } from '@radix-ui/react-slot';
+import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 const badgeVariants = cva('inline-flex shrink-0 items-center justify-center gap-1 border p-1 text-xs whitespace-nowrap', {
   variants: {
@@ -43,8 +43,10 @@ function Badge({
   asChild = false,
   ...props
 }: ComponentProps<'span'> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : 'span';
-  return <Comp data-slot='badge' className={cn(badgeVariants({ variant, size, round }), className, 'ui-badge')} {...props} />;
+  return useRender({
+    render: asChild ? (props.children as ReactElement) : undefined,
+    props: { ...props, children: asChild ? undefined : props.children, 'data-slot': 'badge', className: cn(badgeVariants({ variant, size, round }), className, 'ui-badge') }
+  });
 }
 
 export { Badge };

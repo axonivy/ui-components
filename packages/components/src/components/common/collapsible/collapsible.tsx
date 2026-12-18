@@ -4,12 +4,10 @@ import { IvyIcon } from '@/components/common/icon/icon';
 import { StateDot, type StateDotProps } from '@/components/common/state/state';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import * as CollapsiblePrimitive from '@radix-ui/react-collapsible';
+import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
-/**
- * Collapsible, based on {@link https://www.radix-ui.com/docs/primitives/components/collapsible | Radix UI Collapsible}
- */
+/** Collapsible, built with Base UI. */
 function Collapsible({ className, ...props }: ComponentProps<typeof CollapsiblePrimitive.Root>) {
   return (
     <CollapsiblePrimitive.Root
@@ -33,13 +31,13 @@ function CollapsibleTrigger({
   className,
   children,
   ...props
-}: ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger> & CollapsibleTriggerProps) {
+}: ComponentProps<typeof CollapsiblePrimitive.Trigger> & CollapsibleTriggerProps) {
   return (
     <div className={cn('group/collapsible flex items-center gap-2 overflow-hidden')}>
-      <CollapsiblePrimitive.CollapsibleTrigger
+      <CollapsiblePrimitive.Trigger
         data-slot='collapsible-trigger'
         className={cn(
-          'peer flex-1 cursor-pointer p-2 focus-visible:outline-2 data-[state=open]:font-bold data-[state=open]:text-p300',
+          'peer flex-1 cursor-pointer p-2 focus-visible:outline-2 data-panel-open:font-bold data-panel-open:text-p300',
           className,
           'ui-collapsible-trigger'
         )}
@@ -49,38 +47,36 @@ function CollapsibleTrigger({
           {children}
           {state}
         </Flex>
-      </CollapsiblePrimitive.CollapsibleTrigger>
-      {control && control({ className: 'group-has-data-[state=closed]/collapsible:hidden' })}
-      <CollapsiblePrimitive.CollapsibleTrigger asChild className={cn('cursor-pointer p-2 data-[state=open]:rotate-90')}>
-        <IvyIcon icon={IvyIcons.Chevron} />
-      </CollapsiblePrimitive.CollapsibleTrigger>
+      </CollapsiblePrimitive.Trigger>
+      {control && control({ className: 'group-has-data-[closed]/collapsible:hidden' })}
+      <CollapsiblePrimitive.Trigger render={<IvyIcon icon={IvyIcons.Chevron} />} className={cn('cursor-pointer p-2 data-panel-open:rotate-90')} />
     </div>
   );
 }
 
 const CollapsibleState = ({ className, ...props }: ComponentProps<typeof StateDot>) => (
-  <StateDot data-slot='collapsible-state' className={cn('shrink-0 group-has-data-[state=open]/collapsible:hidden', className)} {...props} />
+  <StateDot data-slot='collapsible-state' className={cn('shrink-0 group-has-data-panel-open/collapsible:hidden', className)} {...props} />
 );
 CollapsibleState.displayName = 'CollapsibleState';
 
-type CollapsibleContentProps = ComponentProps<typeof CollapsiblePrimitive.Content>;
+type CollapsibleContentProps = ComponentProps<typeof CollapsiblePrimitive.Panel>;
 
-function CollapsibleContent({ className, children, style, ...props }: ComponentProps<typeof CollapsiblePrimitive.Content>) {
+function CollapsibleContent({ className, children, style, ...props }: ComponentProps<typeof CollapsiblePrimitive.Panel>) {
   return (
-    <CollapsiblePrimitive.Content
+    <CollapsiblePrimitive.Panel
       data-slot='collapsible-content'
       className={cn(
-        'overflow-hidden transition-all data-[state=closed]:motion-safe:animate-collapsible-up data-[state=open]:motion-safe:animate-collapsible-down',
+        'overflow-hidden transition-all data-closed:motion-safe:animate-collapsible-up data-open:motion-safe:animate-collapsible-down',
         className,
         'ui-collapsible-content'
       )}
       role='region'
       {...props}
     >
-      <div className='overflow-auto p-2 pt-0' style={style}>
+      <div className='overflow-auto p-2 pt-0' style={typeof style === 'function' ? undefined : style}>
         {children}
       </div>
-    </CollapsiblePrimitive.Content>
+    </CollapsiblePrimitive.Panel>
   );
 }
 

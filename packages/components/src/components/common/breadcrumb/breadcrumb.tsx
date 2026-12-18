@@ -1,8 +1,8 @@
 import { IvyIcon } from '@/components/common/icon/icon';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import { Slot } from '@radix-ui/react-slot';
-import type { ComponentProps } from 'react';
+import { useRender } from '@base-ui/react/use-render';
+import type { ComponentProps, ReactElement } from 'react';
 
 function Breadcrumb({ className, ...props }: ComponentProps<'nav'>) {
   return <nav aria-label='breadcrumb' data-slot='breadcrumb' className={cn(className, 'ui-breadcrumb')} {...props} />;
@@ -33,14 +33,10 @@ function BreadcrumbLink({
 }: ComponentProps<'a'> & {
   asChild?: boolean;
 }) {
-  const Comp = asChild ? Slot : 'a';
-  return (
-    <Comp
-      data-slot='breadcrumb-link'
-      className={cn('text-inherit decoration-inherit transition-colors hover:text-body', className, 'ui-breadcrumb-link')}
-      {...props}
-    />
-  );
+  return useRender({
+    render: asChild ? (props.children as ReactElement) : undefined,
+    props: { ...props, children: asChild ? undefined : props.children, 'data-slot': 'breadcrumb-link', className: cn('text-inherit decoration-inherit transition-colors hover:text-body', className, 'ui-breadcrumb-link') }
+  });
 }
 
 function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>) {

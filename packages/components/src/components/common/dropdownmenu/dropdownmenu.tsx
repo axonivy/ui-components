@@ -1,14 +1,12 @@
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
-import type { ComponentProps } from 'react';
+import { Menu as DropdownMenuPrimitive } from '@base-ui/react/menu';
+import type { ComponentProps, ReactElement } from 'react';
 import { IvyIcon } from '../icon/icon';
 
 // !!! Todo: move icons to the right side
 
-/**
- * DropdownMenu, based on {@link https://www.radix-ui.com/docs/primitives/components/dropdown-menu | Radix UI DropdownMenu}
- */
+/** DropdownMenu, built with Base UI. */
 function DropdownMenu(props: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot='dropdown-menu' {...props} />;
 }
@@ -17,28 +15,36 @@ function DropdownMenuPortal(props: ComponentProps<typeof DropdownMenuPrimitive.P
   return <DropdownMenuPrimitive.Portal {...props} />;
 }
 
-function DropdownMenuTrigger(props: ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
-  return <DropdownMenuPrimitive.Trigger data-slot='dropdown-menu-trigger' {...props} />;
+function DropdownMenuTrigger({ asChild, children, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Trigger> & { asChild?: boolean }) {
+  return <DropdownMenuPrimitive.Trigger data-slot='dropdown-menu-trigger' render={asChild ? (children as ReactElement) : undefined} {...props}>{asChild ? undefined : children}</DropdownMenuPrimitive.Trigger>;
 }
+
+type DropdownMenuContentProps = ComponentProps<typeof DropdownMenuPrimitive.Popup> &
+  Pick<ComponentProps<typeof DropdownMenuPrimitive.Positioner>, 'sideOffset' | 'collisionPadding' | 'align' | 'side'>;
 
 function DropdownMenuContent({
   className,
   sideOffset = 4,
   collisionPadding = 4,
+  align,
+  side,
+  children,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: DropdownMenuContentProps) {
   return (
     <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
+      <DropdownMenuPrimitive.Positioner sideOffset={sideOffset} collisionPadding={collisionPadding} align={align} side={side}>
+      <DropdownMenuPrimitive.Popup
         data-slot='dropdown-menu-content'
-        sideOffset={sideOffset}
-        collisionPadding={collisionPadding}
         className={cn(
-          'w-48 max-w-(--radix-dropdown-menu-content-available-width) min-w-32 rounded-sm border border-solid border-border-basic bg-background p-1 text-body shadow-lg data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-safe:animate-in',
+          'w-48 max-w-(--available-width) min-w-32 rounded-sm border border-solid border-border-basic bg-background p-1 text-body shadow-lg data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-safe:animate-in',
           className
         )}
         {...props}
-      />
+      >
+        <DropdownMenuPrimitive.List>{children}</DropdownMenuPrimitive.List>
+      </DropdownMenuPrimitive.Popup>
+      </DropdownMenuPrimitive.Positioner>
     </DropdownMenuPrimitive.Portal>
   );
 }
@@ -60,10 +66,11 @@ function DropdownMenuItem({ className, ...props }: ComponentProps<typeof Dropdow
   );
 }
 
-function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+function DropdownMenuCheckboxItem({ className, children, closeOnClick = true, ...props }: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot='dropdown-menu-checkbox-item'
+      closeOnClick={closeOnClick}
       className={cn(
         'flex items-center gap-1 rounded-xs bg-transparent px-2 py-1.5 ps-6 text-xs outline-0 select-none focus:bg-p50 data-disabled:pointer-events-none data-disabled:opacity-50',
         className
@@ -71,9 +78,9 @@ function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentPr
       {...props}
     >
       <span data-slot='dropdown-menu-checkbox-item-indicator' className='absolute left-2.5 flex size-4 items-center justify-center'>
-        <DropdownMenuPrimitive.ItemIndicator asChild>
+        <DropdownMenuPrimitive.CheckboxItemIndicator>
           <IvyIcon icon={IvyIcons.Check} />
-        </DropdownMenuPrimitive.ItemIndicator>
+        </DropdownMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
     </DropdownMenuPrimitive.CheckboxItem>
@@ -95,21 +102,15 @@ function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps
       {...props}
     >
       <span data-slot='dropdown-menu-radio-item-indicator' className='absolute left-2.5 flex size-4 items-center justify-center'>
-        <DropdownMenuPrimitive.ItemIndicator className={cn('after:block after:size-1.5 after:rounded-full after:bg-current')} />
+        <DropdownMenuPrimitive.RadioItemIndicator className={cn('after:block after:size-1.5 after:rounded-full after:bg-current')} />
       </span>
       {children}
     </DropdownMenuPrimitive.RadioItem>
   );
 }
 
-function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
-  return (
-    <DropdownMenuPrimitive.Label
-      data-slot='dropdown-menu-label'
-      className={cn('flex items-center gap-1 px-2 py-1.5 font-semibold', className)}
-      {...props}
-    />
-  );
+function DropdownMenuLabel({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot='dropdown-menu-label' className={cn('flex items-center gap-1 px-2 py-1.5 font-semibold', className)} {...props} />;
 }
 
 function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
@@ -122,13 +123,13 @@ function DropdownMenuShortcut({ className, ...props }: ComponentProps<'span'>) {
   return <span data-slot='dropdown-menu-shortcut' className={cn('peer ml-auto text-xs opacity-40', className)} {...props} />;
 }
 
-function DropdownMenuSub({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
-  return <DropdownMenuPrimitive.Sub data-slot='dropdown-menu-sub' {...props} />;
+function DropdownMenuSub({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.SubmenuRoot>) {
+  return <DropdownMenuPrimitive.SubmenuRoot data-slot='dropdown-menu-sub' {...props} />;
 }
 
-function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger>) {
+function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenuPrimitive.SubmenuTrigger>) {
   return (
-    <DropdownMenuPrimitive.SubTrigger
+    <DropdownMenuPrimitive.SubmenuTrigger
       data-slot='dropdown-menu-sub-trigger'
       className={cn(
         'group flex items-center gap-1 rounded-xs bg-transparent px-2 py-1.5 text-xs outline-0 select-none focus:bg-p50 data-disabled:pointer-events-none data-disabled:opacity-50',
@@ -138,7 +139,7 @@ function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProp
     >
       {children}
       <IvyIcon icon={IvyIcons.Chevron} className='ml-auto group-has-data-[slot="dropdown-menu-shortcut"]:ml-0' />
-    </DropdownMenuPrimitive.SubTrigger>
+    </DropdownMenuPrimitive.SubmenuTrigger>
   );
 }
 
@@ -146,19 +147,22 @@ function DropdownMenuSubContent({
   className,
   sideOffset = 6,
   collisionPadding = 4,
+  children,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+}: ComponentProps<typeof DropdownMenuPrimitive.Popup> & Pick<ComponentProps<typeof DropdownMenuPrimitive.Positioner>, 'sideOffset' | 'collisionPadding'>) {
   return (
-    <DropdownMenuPrimitive.SubContent
+    <DropdownMenuPrimitive.Positioner sideOffset={sideOffset} collisionPadding={collisionPadding}>
+    <DropdownMenuPrimitive.Popup
       data-slot='dropdown-menu-sub-content'
-      sideOffset={sideOffset}
-      collisionPadding={collisionPadding}
       className={cn(
-        'w-48 max-w-(--radix-dropdown-menu-content-available-width) min-w-32 rounded-sm border border-solid border-border-basic bg-background p-1 text-body shadow-lg data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-safe:animate-in',
+        'w-48 max-w-(--available-width) min-w-32 rounded-sm border border-solid border-border-basic bg-background p-1 text-body shadow-lg data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-safe:animate-in',
         className
       )}
       {...props}
-    />
+    >
+      <DropdownMenuPrimitive.List>{children}</DropdownMenuPrimitive.List>
+    </DropdownMenuPrimitive.Popup>
+    </DropdownMenuPrimitive.Positioner>
   );
 }
 
