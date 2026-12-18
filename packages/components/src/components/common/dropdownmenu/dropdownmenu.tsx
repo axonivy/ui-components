@@ -77,7 +77,9 @@ function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentPr
       {...props}
     >
       <span data-slot='dropdown-menu-checkbox-item-indicator' className='absolute left-2.5 flex size-4 items-center justify-center'>
-        <DropdownMenuPrimitive.CheckboxItemIndicator render={<IvyIcon icon={IvyIcons.Check} />} />
+        <DropdownMenuPrimitive.CheckboxItemIndicator>
+          <IvyIcon icon={IvyIcons.Check} />
+        </DropdownMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
     </DropdownMenuPrimitive.CheckboxItem>
