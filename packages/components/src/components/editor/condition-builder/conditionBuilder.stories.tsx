@@ -1,5 +1,5 @@
 import preview from '../../../storybook/preview';
-import { expect, screen } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Flex } from '@/components/common/flex/flex';
 import { vars } from '@/styles/theme.css';
 import { useState } from 'react';
@@ -56,13 +56,21 @@ const comboboxWithValue = (canvas: Pick<typeof screen, 'getAllByRole'>, value: s
   return combobox;
 };
 
+const clickWhenInteractive = async (user: { click: (element: Element) => Promise<void> }, element: HTMLElement) => {
+  await waitFor(async () => {
+    await expect(element).toBeVisible();
+    await expect(element).toHaveStyle({ pointerEvents: 'auto' });
+  });
+  await user.click(element);
+};
+
 Default.test('nested groups keep their conditions and logical operators when a group is removed', async ({ canvas, userEvent }) => {
-  await userEvent.click(comboboxWithValue(canvas, 'Basic Condition'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Nested Condition' }));
-  await userEvent.click(canvas.getByRole('button', { name: 'Add Condition Group' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Basic Condition'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Nested Condition' }));
+  await clickWhenInteractive(userEvent, canvas.getByRole('button', { name: 'Add Condition Group' }));
   const addCondition = canvas.getAllByRole('button', { name: 'Add Condition' })[1];
   if (!addCondition) throw new Error('Expected a second group');
-  await userEvent.click(addCondition);
+  await clickWhenInteractive(userEvent, addCondition);
 
   const values = ['in.active', 'true', 'in.role', 'Admin', 'in.level', '5'];
   for (const [index, input] of canvas.getAllByRole('textbox').entries()) {
@@ -72,23 +80,23 @@ Default.test('nested groups keep their conditions and logical operators when a g
 
   const groupOperator = canvas.getAllByRole('combobox').find(element => element.textContent === 'and');
   if (!groupOperator) throw new Error('Expected an operator between groups');
-  await userEvent.click(groupOperator);
-  await userEvent.click(await screen.findByRole('option', { name: 'or' }));
-  await userEvent.click(comboboxWithValue(canvas, 'and'));
-  await userEvent.click(await screen.findByRole('option', { name: 'or' }));
+  await clickWhenInteractive(userEvent, groupOperator);
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'or' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'and'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'or' }));
   await expect(canvas.getByText('(in.active == "true") || (in.role == "Admin" || in.level == "5")')).toBeVisible();
 
-  await userEvent.click(comboboxWithValue(canvas, 'Nested Condition'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Basic Condition' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Nested Condition'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Basic Condition' }));
   await expect(canvas.getAllByRole('textbox')).toHaveLength(2);
   await expect(canvas.getByText('in.active == "true"')).toBeVisible();
-  await userEvent.click(comboboxWithValue(canvas, 'Basic Condition'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Nested Condition' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Basic Condition'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Nested Condition' }));
   await expect(canvas.getByText('(in.active == "true") || (in.role == "Admin" || in.level == "5")')).toBeVisible();
 
   const removeFirstGroup = canvas.getAllByRole('button', { name: 'Remove Group' })[0];
   if (!removeFirstGroup) throw new Error('Expected a group to remove');
-  await userEvent.click(removeFirstGroup);
+  await clickWhenInteractive(userEvent, removeFirstGroup);
   await expect(canvas.getAllByRole('textbox')).toHaveLength(4);
   await expect(canvas.getByText('Group 1')).toBeVisible();
   await expect(canvas.queryByText('Group 2')).not.toBeInTheDocument();
@@ -96,15 +104,15 @@ Default.test('nested groups keep their conditions and logical operators when a g
 });
 
 Default.test('all groups can be removed and a new condition can be created', async ({ canvas, userEvent }) => {
-  await userEvent.click(comboboxWithValue(canvas, 'Basic Condition'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Nested Condition' }));
-  await userEvent.click(canvas.getByRole('button', { name: 'Remove Group' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Basic Condition'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Nested Condition' }));
+  await clickWhenInteractive(userEvent, canvas.getByRole('button', { name: 'Remove Group' }));
   await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
   await expect(canvas.queryByText('Group 1')).not.toBeInTheDocument();
 
-  await userEvent.click(comboboxWithValue(canvas, 'Nested Condition'));
-  await userEvent.click(await screen.findByRole('option', { name: 'Basic Condition' }));
-  await userEvent.click(canvas.getByRole('button', { name: 'Add Condition' }));
+  await clickWhenInteractive(userEvent, comboboxWithValue(canvas, 'Nested Condition'));
+  await clickWhenInteractive(userEvent, await screen.findByRole('option', { name: 'Basic Condition' }));
+  await clickWhenInteractive(userEvent, canvas.getByRole('button', { name: 'Add Condition' }));
   await expect(canvas.getAllByRole('textbox')).toHaveLength(2);
   await expect(canvas.getByText('"" == ""')).toBeVisible();
 });

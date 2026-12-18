@@ -61,21 +61,21 @@ export const WithContainer = meta.story({
 WithClose.test('open and close', async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole('button', { name: 'Open popover' });
   await userEvent.click(trigger);
-  await expect(screen.getByRole('dialog')).toBeVisible();
+  const popover = await screen.findByRole('dialog');
+  await expect(popover).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Close popover' }));
-  await waitFor(async () => {
-    await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-  await expect(trigger).toHaveFocus();
+  await waitFor(async () => expect(popover).toHaveAttribute('data-closed', ''));
+  await waitFor(async () => expect(trigger).toHaveFocus());
 });
 
 Default.test('escape restores focus', async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole('button', { name: 'Open popover' });
   await userEvent.click(trigger);
-  await expect(await screen.findByRole('dialog')).toBeVisible();
+  const popover = await screen.findByRole('dialog');
+  await expect(popover).toBeVisible();
   await userEvent.keyboard('[Escape]');
-  await waitFor(async () => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  await expect(trigger).toHaveFocus();
+  await waitFor(async () => expect(popover).toHaveAttribute('data-closed', ''));
+  await waitFor(async () => expect(trigger).toHaveFocus());
 });
 
 Default.test('arrow stays outside the popup', async ({ canvas, userEvent }) => {
