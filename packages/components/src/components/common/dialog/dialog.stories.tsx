@@ -212,6 +212,17 @@ export const NestedPopups = meta.story({
   }
 });
 
+NestedPopups.test('Tab moves focus to the next field while a combobox is open', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Open nested controls' }));
+  const language = await screen.findByRole('combobox', { name: 'Language' });
+  await userEvent.click(language);
+  await userEvent.keyboard('[ArrowDown]');
+  await expect(language).toHaveAttribute('aria-expanded', 'true');
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'TypeScript' })).toBeVisible());
+  await userEvent.tab();
+  await expect(screen.getByRole('combobox', { name: 'Languages' })).toHaveFocus();
+});
+
 NestedPopups.test('nested menus and focus restoration', async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole('button', { name: 'Open nested controls' });
   await userEvent.click(trigger);
