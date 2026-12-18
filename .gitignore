@@ -9,6 +9,7 @@ storybook-static
 eslint.xml
 stats.html
 report.xml
+test-results/
 
 # misc
 .DS_Store
