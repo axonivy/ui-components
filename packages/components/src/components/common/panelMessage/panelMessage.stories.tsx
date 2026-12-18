@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { PanelMessage } from './panelMessage';
@@ -48,4 +49,9 @@ export const WithButton = meta.story({
       </Button>
     </PanelMessage>
   )
+});
+
+WithButton.test('message and action are available', async ({ canvas, args }) => {
+  await expect(canvas.getByText(args.message)).toBeVisible();
+  await expect(canvas.getByRole('button', { name: 'Add Something' })).toBeEnabled();
 });

@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { Popover, PopoverArrow, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
@@ -32,9 +33,7 @@ export const WithClose = meta.story({
       <PopoverContent collisionPadding={20}>
         helloasdfasdfasdfasdfasdfdsafadsfsadfdsafsahelloasdfasdfasdfas dfasdfdsafadsfsadfdsafsahelloasdfasdfasdfasdfasdfdsafadsfsadfdsaf
         sahelloasdfasdfasdfasdfasdfdsafadsfsadfdsafsahelloasdfasdfasdfasdfasdfdsafadsfsadfdsafsa
-        <PopoverClose asChild>
-          <Button size='small' icon={IvyIcons.Close} />
-        </PopoverClose>
+        <PopoverClose aria-label='Close popover' />
         <PopoverArrow />
       </PopoverContent>
     </Popover>
@@ -57,4 +56,15 @@ export const WithContainer = meta.story({
       </PopoverContent>
     </Popover>
   )
+});
+
+WithClose.test('open and close', async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole('button', { name: 'Open popover' });
+  await userEvent.click(trigger);
+  await expect(screen.getByRole('dialog')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Close popover' }));
+  await waitFor(async () => {
+    await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+  await expect(trigger).toHaveFocus();
 });

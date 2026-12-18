@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { BasicTooltip, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 
@@ -31,4 +32,14 @@ export const Basic_Tooltip = meta.story({
       <Button variant={'outline'}>Hover</Button>
     </BasicTooltip>
   )
+});
+
+Basic_Tooltip.test('shows content on hover', { args: { delayDuration: 0 } }, async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole('button', { name: 'Hover' });
+  await userEvent.hover(trigger);
+  await expect(await screen.findByRole('tooltip')).toHaveTextContent('Add to library');
+  await userEvent.unhover(trigger);
+  await waitFor(async () => {
+    await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
 });

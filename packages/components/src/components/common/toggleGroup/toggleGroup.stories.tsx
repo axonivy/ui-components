@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, fn } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { ToggleGroup, ToggleGroupItem } from './toggleGroup';
@@ -48,4 +49,22 @@ export const OnlyIcon = meta.story({
       </ToggleGroupItem>
     </ToggleGroup>
   )
+});
+
+Default.test('single selection and callback', { args: { onValueChange: fn() } }, async ({ canvas, userEvent, args }) => {
+  const [first, second] = canvas.getAllByRole('radio');
+  if (!first || !second) throw new Error('Expected two toggle items');
+  await userEvent.click(first);
+  await expect(first).toBeChecked();
+  await expect(args.onValueChange).toHaveBeenLastCalledWith('data-class');
+  await userEvent.click(second);
+  await expect(first).not.toBeChecked();
+  await expect(second).toBeChecked();
+  await expect(args.onValueChange).toHaveBeenLastCalledWith('business-data-class');
+});
+
+Default.test('disabled group', { args: { disabled: true } }, async ({ canvas }) => {
+  for (const item of canvas.getAllByRole('radio')) {
+    await expect(item).toBeDisabled();
+  }
 });

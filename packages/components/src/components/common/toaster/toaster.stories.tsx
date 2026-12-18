@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect, waitFor } from 'storybook/test';
 import { Flex } from '@/components/common/flex/flex';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { Button } from '../button/button';
@@ -86,4 +87,16 @@ export const Default = meta.story({
       <Toaster {...props} theme={globals.theme} />
     </Flex>
   )
+});
+
+Default.test('show and dismiss notification', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Show Event' }));
+  await waitFor(async () => {
+    await expect(canvas.getByText('Sunday, December 03, 2023 at 9:00 AM')).toBeVisible();
+  });
+  await expect(canvas.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: 'Close toast' }));
+  await waitFor(async () => {
+    await expect(canvas.queryByText('Sunday, December 03, 2023 at 9:00 AM')).not.toBeInTheDocument();
+  });
 });

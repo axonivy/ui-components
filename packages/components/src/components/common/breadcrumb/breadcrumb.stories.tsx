@@ -1,4 +1,5 @@
 import preview from '../../../storybook/preview';
+import { expect } from 'storybook/test';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/common/dropdownmenu/dropdownmenu';
 import {
   Breadcrumb,
@@ -50,4 +51,13 @@ export const Default = meta.story({
       </BreadcrumbList>
     </Breadcrumb>
   )
+});
+
+Default.test('navigation and current page', async ({ canvas }) => {
+  await expect(canvas.getByRole('navigation', { name: 'breadcrumb' })).toBeVisible();
+  await expect(canvas.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+  await expect(canvas.getByRole('link', { name: 'Components' })).toHaveAttribute('href', '/docs/components');
+  const currentPage = canvas.getByRole('link', { name: 'Breadcrumb' });
+  await expect(currentPage).toHaveAttribute('aria-current', 'page');
+  await expect(currentPage).toHaveAttribute('aria-disabled', 'true');
 });
