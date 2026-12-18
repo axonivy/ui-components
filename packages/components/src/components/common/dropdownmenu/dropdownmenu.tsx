@@ -66,10 +66,11 @@ function DropdownMenuItem({ className, ...props }: ComponentProps<typeof Dropdow
   );
 }
 
-function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+function DropdownMenuCheckboxItem({ className, children, closeOnClick = true, ...props }: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot='dropdown-menu-checkbox-item'
+      closeOnClick={closeOnClick}
       className={cn(
         'flex items-center gap-1 rounded-xs bg-transparent px-2 py-1.5 ps-6 text-xs outline-0 select-none focus:bg-p50 data-disabled:pointer-events-none data-disabled:opacity-50',
         className
