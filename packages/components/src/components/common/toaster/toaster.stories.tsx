@@ -95,7 +95,10 @@ Default.test('show and dismiss notification', async ({ canvas, userEvent }) => {
     await expect(canvas.getByText('Sunday, December 03, 2023 at 9:00 AM')).toBeVisible();
   });
   await expect(canvas.getByRole('button', { name: 'Undo' })).toBeVisible();
-  await userEvent.click(canvas.getByRole('button', { name: 'Close toast' }));
+  const closeToast = canvas.getByRole('button', { name: 'Close toast' });
+  closeToast.focus();
+  await expect(closeToast).toHaveFocus();
+  await userEvent.keyboard('[Enter]');
   await waitFor(async () => {
     await expect(canvas.queryByText('Sunday, December 03, 2023 at 9:00 AM')).not.toBeInTheDocument();
   });

@@ -24,6 +24,24 @@ export default defineConfig({
     }
   },
   test: {
+    // Keep browser artifact writes restricted to the local Vitest API.
+    api: { host: '127.0.0.1', allowWrite: true, allowExec: false },
+    attachmentsDir: 'test-results/attachments',
+    reporters:
+      process.env.VITEST_JUNIT_REPORT === 'true'
+        ? [
+            'default',
+            [
+              'junit',
+              {
+                outputFile: 'report.xml',
+                classnameTemplate: '{displayName} - {filename}',
+                titleTemplate: '{title} [{displayName}]'
+              }
+            ]
+          ]
+        : undefined,
+    retry: 1,
     projects: [
       'packages/*/vite.config.ts',
       {
@@ -53,11 +71,8 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({}),
-            instances: [
-              {
-                browser: 'chromium'
-              }
-            ]
+            screenshotFailures: true,
+            instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }]
           }
         }
       }
