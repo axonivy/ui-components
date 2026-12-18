@@ -37,7 +37,7 @@ function RadioGroupItem({ className, ...props }: ComponentProps<typeof RadioPrim
           focus-visible:outline-2
           enabled:hover:border-border-active enabled:hover:bg-p50
           disabled:cursor-not-allowed disabled:opacity-75
-          data-[checked]:border-border-active data-[checked]:bg-p50
+          data-checked:border-border-active data-checked:bg-p50
         `,
         className,
         'ui-radio-group-item'

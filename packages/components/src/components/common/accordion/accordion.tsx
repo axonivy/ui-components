@@ -6,7 +6,7 @@ import { StateDot, type StateDotProps } from '@/components/common/state/state';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 
 /** Accordion, built with Base UI. */
 type AccordionProps = Omit<ComponentProps<typeof AccordionPrimitive.Root>, 'value' | 'defaultValue' | 'onValueChange' | 'multiple'> & {
@@ -17,16 +17,24 @@ type AccordionProps = Omit<ComponentProps<typeof AccordionPrimitive.Root>, 'valu
   collapsible?: boolean;
 };
 
-function Accordion({ className, type, value, defaultValue, onValueChange, collapsible, ...props }: AccordionProps) {
+function Accordion({ className, type, value, defaultValue, onValueChange, collapsible = false, ...props }: AccordionProps) {
   const multi = type === 'multiple';
+  const [uncontrolledValue, setUncontrolledValue] = useState<string[]>(() =>
+    defaultValue === undefined ? [] : Array.isArray(defaultValue) ? defaultValue : [defaultValue]
+  );
+  const selectedValue = value === undefined ? uncontrolledValue : Array.isArray(value) ? value : [value];
+  const handleValueChange = (next: string[]) => {
+    if (!multi && !collapsible && next.length === 0) return;
+    if (value === undefined) setUncontrolledValue(next);
+    onValueChange?.(multi ? next : next[0] ?? '');
+  };
   return (
     <AccordionPrimitive.Root
       data-slot='accordion'
       className={cn('flex flex-col', className, 'ui-accordion')}
       multiple={multi}
-      value={value === undefined ? undefined : Array.isArray(value) ? value : [value]}
-      defaultValue={defaultValue === undefined ? undefined : Array.isArray(defaultValue) ? defaultValue : [defaultValue]}
-      onValueChange={next => onValueChange?.(multi ? next : next[0] ?? '')}
+      value={selectedValue}
+      onValueChange={handleValueChange}
       {...props}
     />
   );
@@ -36,7 +44,7 @@ function AccordionItem({ className, ...props }: ComponentProps<typeof AccordionP
   return (
     <AccordionPrimitive.Item
       data-slot='accordion-item'
-      className={cn('group border border-transparent border-b-border-basic data-[open]:border-n400', className, 'ui-accordion-item')}
+      className={cn('group border border-transparent border-b-border-basic data-open:border-n400', className, 'ui-accordion-item')}
       {...props}
     />
   );
@@ -54,7 +62,7 @@ function AccordionTrigger({ state, control, headerClassName, className, children
   return (
     <AccordionPrimitive.Header
       className={cn(
-        'ui-accordion-header m-0 flex items-center gap-1 bg-background select-none data-[panel-open]:border-b-0',
+        'ui-accordion-header m-0 flex items-center gap-1 bg-background select-none data-panel-open:border-b-0',
         headerClassName,
         'ui-accordion-header'
       )}
@@ -62,7 +70,7 @@ function AccordionTrigger({ state, control, headerClassName, className, children
       <AccordionPrimitive.Trigger
         data-slot='accordion-trigger'
         className={cn(
-          'ui-accordion-trigger flex h-full flex-1 cursor-pointer items-center gap-1 px-3 py-2 text-sm font-normal focus-visible:outline-2 data-[panel-open]:font-semibold data-[panel-open]:text-p300',
+          'ui-accordion-trigger flex h-full flex-1 cursor-pointer items-center gap-1 px-3 py-2 text-sm font-normal focus-visible:outline-2 data-panel-open:font-semibold data-panel-open:text-p300',
           className,
           'ui-accordion-trigger'
         )}
@@ -77,14 +85,14 @@ function AccordionTrigger({ state, control, headerClassName, className, children
       <AccordionPrimitive.Trigger render={<IvyIcon
           data-slot='accordion-trigger-icon'
           icon={IvyIcons.Chevron}
-          className='cursor-pointer px-3 text-base! data-[panel-open]:rotate-90'
+          className='cursor-pointer px-3 text-base! data-panel-open:rotate-90'
         />} />
     </AccordionPrimitive.Header>
   );
 }
 
 function AccordionState({ className, ...props }: ComponentProps<typeof StateDot>) {
-  return <StateDot data-slot='accordion-state' className={cn('group-has-data-[panel-open]:hidden', className)} {...props} />;
+  return <StateDot data-slot='accordion-state' className={cn('group-has-data-panel-open:hidden', className)} {...props} />;
 }
 
 type AccordionContentProps = ComponentProps<typeof AccordionPrimitive.Panel>;
@@ -94,7 +102,7 @@ function AccordionContent({ className, children, ...props }: AccordionContentPro
     <AccordionPrimitive.Panel
       data-slot='accordion-content'
       className={cn(
-        'ui-accordion-content overflow-hidden transition-all data-[closed]:motion-safe:animate-accordion-up data-[open]:motion-safe:animate-accordion-down',
+        'ui-accordion-content overflow-hidden transition-all data-closed:motion-safe:animate-accordion-up data-open:motion-safe:animate-accordion-down',
         className,
         'ui-accordion-content'
       )}

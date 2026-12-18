@@ -37,7 +37,7 @@ function CollapsibleTrigger({
       <CollapsiblePrimitive.Trigger
         data-slot='collapsible-trigger'
         className={cn(
-          'peer flex-1 cursor-pointer p-2 focus-visible:outline-2 data-[panel-open]:font-bold data-[panel-open]:text-p300',
+          'peer flex-1 cursor-pointer p-2 focus-visible:outline-2 data-panel-open:font-bold data-panel-open:text-p300',
           className,
           'ui-collapsible-trigger'
         )}
@@ -49,13 +49,13 @@ function CollapsibleTrigger({
         </Flex>
       </CollapsiblePrimitive.Trigger>
       {control && control({ className: 'group-has-data-[closed]/collapsible:hidden' })}
-      <CollapsiblePrimitive.Trigger render={<IvyIcon icon={IvyIcons.Chevron} />} className={cn('cursor-pointer p-2 data-[panel-open]:rotate-90')} />
+      <CollapsiblePrimitive.Trigger render={<IvyIcon icon={IvyIcons.Chevron} />} className={cn('cursor-pointer p-2 data-panel-open:rotate-90')} />
     </div>
   );
 }
 
 const CollapsibleState = ({ className, ...props }: ComponentProps<typeof StateDot>) => (
-  <StateDot data-slot='collapsible-state' className={cn('shrink-0 group-has-data-[panel-open]/collapsible:hidden', className)} {...props} />
+  <StateDot data-slot='collapsible-state' className={cn('shrink-0 group-has-data-panel-open/collapsible:hidden', className)} {...props} />
 );
 CollapsibleState.displayName = 'CollapsibleState';
 
@@ -66,7 +66,7 @@ function CollapsibleContent({ className, children, style, ...props }: ComponentP
     <CollapsiblePrimitive.Panel
       data-slot='collapsible-content'
       className={cn(
-        'overflow-hidden transition-all data-[closed]:motion-safe:animate-collapsible-up data-[open]:motion-safe:animate-collapsible-down',
+        'overflow-hidden transition-all data-closed:motion-safe:animate-collapsible-up data-open:motion-safe:animate-collapsible-down',
         className,
         'ui-collapsible-content'
       )}
