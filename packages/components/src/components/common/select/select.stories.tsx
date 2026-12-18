@@ -231,14 +231,16 @@ EmptyValue.test('empty value', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   await expect(input).toHaveTextContent('Placeholder');
 
-  await userEvent.click(input);
+  input.focus();
+  await userEvent.keyboard('[Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(2);
+  await userEvent.keyboard('[Home][Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'false'));
+  await waitFor(async () => expect(input).toHaveTextContent('Apple'));
 
-  await userEvent.click(screen.getByRole('option', { name: 'Apple' }));
-  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
-  await expect(input).toHaveTextContent('Apple');
-
-  await userEvent.click(input);
+  await userEvent.keyboard('[Enter]');
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
   await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 
