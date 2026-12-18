@@ -10,7 +10,7 @@ import { useConditionBuilder } from '@/components/editor/condition-builder/useCo
 import { IvyIcons } from '@axonivy/ui-icons';
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@/components/common/popover/popover';
 import { useState } from 'react';
-import { BrowserDialogContent, BrowsersView, useBrowser } from './browser';
+import { BrowserDialogContent, BrowsersView, useBrowser, type BrowserNode } from './browser';
 import { CmsInfoProvider, FunctionInfoProvider } from './browser-info-provider';
 import { cmsData, funcData, roleData, useAttrBrowser } from './data';
 
@@ -21,7 +21,14 @@ const meta = preview.meta({
     apply: { control: false },
     browsers: { control: false },
     options: { control: false }
-  }
+  },
+  decorators: [
+    Story => (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '80vh' }}>
+        <Story />
+      </div>
+    )
+  ]
 });
 
 type DefaultBrowserProps = {
@@ -126,6 +133,123 @@ const CmsHeader = () => {
 
 export const Default = meta.story({
   render: () => <DefaultBrowser includeConditionBuilder={true} />
+});
+
+const paginationData: Array<BrowserNode> = ['Page Item 1', 'Page Item 2', 'Page Item 3', 'Page Item 4', 'Other Entry'].map(value => ({
+  value,
+  info: 'Function',
+  children: []
+}));
+
+const PaginationBrowser = () => {
+  const functions = useBrowser(paginationData);
+  const other = useBrowser([
+    { value: 'Other 1', info: 'Function', children: [] },
+    { value: 'Other 2', info: 'Function', children: [] },
+    { value: 'Other 3', info: 'Function', children: [] }
+  ]);
+  const fractional = useBrowser(paginationData);
+  return (
+    <>
+      <BrowsersView
+        browsers={[
+          {
+            name: 'Paginated',
+            icon: IvyIcons.Function,
+            browser: functions,
+            pagination: {
+              pageSize: 2,
+              loadMoreLabel: (visibleRows, totalRows) => `Load more (${visibleRows}/${totalRows})`
+            }
+          },
+          {
+            name: 'Unpaginated',
+            icon: IvyIcons.Cms,
+            browser: other,
+            pagination: { pageSize: 0 }
+          },
+          {
+            name: 'Fractional',
+            icon: IvyIcons.Function,
+            browser: fractional,
+            pagination: { pageSize: 1.5 }
+          }
+        ]}
+        apply={() => {}}
+      />
+    </>
+  );
+};
+
+export const Pagination = meta.story({
+  render: () => <PaginationBrowser />
+});
+
+Pagination.test('supports pagination and filtering', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByText('Page Item 1')).toBeVisible();
+  await expect(canvas.getByText('Page Item 2')).toBeVisible();
+  await expect(canvas.queryByText('Page Item 3')).not.toBeInTheDocument();
+  await expect(canvas.getByRole('button', { name: 'Load more (2/5)' })).toBeVisible();
+
+  await userEvent.click(canvas.getByRole('button', { name: 'Load more (2/5)' }));
+  await expect(canvas.getByText('Page Item 4')).toBeVisible();
+  await expect(canvas.getByRole('button', { name: 'Load more (4/5)' })).toBeVisible();
+
+  const search = canvas.getByRole('textbox');
+  await userEvent.type(search, 'Page Item');
+  await expect(canvas.getByRole('button', { name: 'Load more (2/4)' })).toBeVisible();
+  await expect(canvas.queryByText('Page Item 3')).not.toBeInTheDocument();
+
+  await userEvent.clear(search);
+  await expect(canvas.getByRole('button', { name: 'Load more (2/5)' })).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: 'Load more (2/5)' }));
+  await userEvent.click(canvas.getByRole('tab', { name: 'Unpaginated' }));
+  await expect(canvas.getByText('Other 3')).toBeVisible();
+  await expect(canvas.queryByRole('button', { name: /Load more/ })).not.toBeInTheDocument();
+
+  await userEvent.click(canvas.getByRole('tab', { name: 'Fractional' }));
+  await expect(canvas.getByText('Other Entry')).toBeVisible();
+  await expect(canvas.queryByRole('button', { name: /Load more/ })).not.toBeInTheDocument();
+
+  await userEvent.click(canvas.getByRole('tab', { name: 'Paginated' }));
+  await expect(canvas.queryByText('Page Item 3')).not.toBeInTheDocument();
+  await expect(canvas.getByRole('button', { name: 'Load more (2/5)' })).toBeVisible();
+});
+
+const virtualizedData: Array<BrowserNode> = Array.from({ length: 500 }, (_, index) => ({
+  value: `Virtual Item ${index + 1}`,
+  info: 'Function',
+  children: []
+}));
+
+const VirtualizedBrowser = () => {
+  const browser = useBrowser(virtualizedData);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: 500 }}>
+      <BrowsersView browsers={[{ name: 'Virtualized', icon: IvyIcons.Function, browser, virtualized: true }]} apply={() => {}} />
+    </div>
+  );
+};
+
+export const Virtualized = meta.story({
+  render: () => <VirtualizedBrowser />
+});
+
+Virtualized.test('renders, scrolls, and filters virtualized rows', async ({ canvas, userEvent }) => {
+  await expect(canvas.getByText('Virtual Item 1')).toBeVisible();
+  await expect(canvas.queryByText('Virtual Item 500')).not.toBeInTheDocument();
+  expect(canvas.getAllByRole('row').length).toBeLessThan(virtualizedData.length);
+
+  const viewport = canvas.getByRole('table').parentElement?.parentElement;
+  if (viewport === null || viewport === undefined) {
+    throw new Error('Browser table viewport not found');
+  }
+  viewport.scrollTop = viewport.scrollHeight;
+  viewport.dispatchEvent(new Event('scroll'));
+  await waitFor(() => expect(canvas.getByText('Virtual Item 500')).toBeVisible());
+
+  await userEvent.type(canvas.getByRole('textbox'), 'Virtual Item 1');
+  await expect(canvas.getByText('Virtual Item 1')).toBeVisible();
 });
 
 const DeprecatedValueBrowser = () => {
