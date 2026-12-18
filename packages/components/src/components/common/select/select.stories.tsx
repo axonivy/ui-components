@@ -213,6 +213,7 @@ Default.test('select can be handled with keyboard', { args: { defaultValue: 'app
 
   await userEvent.keyboard('[Enter]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'Apple' })).toHaveFocus());
   await userEvent.keyboard('[ArrowDown][Enter]');
   await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'false'));
   await waitFor(async () => expect(select).toHaveTextContent('Banana'));
@@ -222,8 +223,10 @@ UnknownValue.test('unknown value', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   await expect(input).toHaveTextContent('grapes');
 
-  await userEvent.click(input);
+  input.focus();
+  await userEvent.keyboard('[Enter]');
   await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'grapes' })).toHaveFocus());
   await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 

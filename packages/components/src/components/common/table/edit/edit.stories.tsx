@@ -208,7 +208,8 @@ Default.test('open select menu with enter and nav with arrow', async ({ canvas, 
   await user.keyboard('[Tab]');
   await expect(rows[1]?.getElementsByTagName('td')[0]?.getElementsByTagName('button')[0]).toHaveFocus();
   await user.keyboard('[Enter]');
-  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'Success' })).toHaveFocus());
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');

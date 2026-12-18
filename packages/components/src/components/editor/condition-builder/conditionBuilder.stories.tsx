@@ -65,9 +65,13 @@ const selectOptionWithKeyboard = async (
   const targetIndex = options.indexOf(value);
   if (targetIndex < 0) throw new Error(`Expected "${value}" in the combobox options`);
 
+  const currentValue = combobox.textContent?.trim();
+  if (!currentValue) throw new Error('Expected the combobox to show its current value');
+
   combobox.focus();
   await user.keyboard('[Enter]');
   await waitFor(async () => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('option', { name: currentValue })).toHaveFocus());
   await user.keyboard('[Home]');
   for (let index = 0; index < targetIndex; index++) {
     await user.keyboard('[ArrowDown]');
