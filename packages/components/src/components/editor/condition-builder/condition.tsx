@@ -3,7 +3,7 @@ import { Flex } from '@/components/common/flex/flex';
 import { BasicSelect } from '@/components/common/select/select';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import { Label } from '@radix-ui/react-label';
+import { Label } from '@/components/common/label/label';
 import { conditionBorder, conditionValue, logicalOperatorField, operatorField } from './conditionBuilder.css';
 import { useConditionContext, type ConditionData, type LogicOperator, type Operator } from './conditionContext';
 

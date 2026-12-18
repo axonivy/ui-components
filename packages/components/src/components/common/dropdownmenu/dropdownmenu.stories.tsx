@@ -3,7 +3,7 @@ import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { DropdownMenuCheckboxItemProps } from '@radix-ui/react-dropdown-menu';
+import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import {
   DropdownMenu,
@@ -122,7 +122,7 @@ export const Default = meta.story({
   }
 });
 
-type Checked = DropdownMenuCheckboxItemProps['checked'];
+type Checked = ComponentProps<typeof DropdownMenuCheckboxItem>['checked'];
 
 export const Checkboxes = meta.story({
   render: props => {

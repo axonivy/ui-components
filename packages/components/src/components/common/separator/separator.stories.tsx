@@ -9,7 +9,7 @@ const meta = preview.meta({
 export const Default = meta.story({
   render: () => (
     <div style={{ width: '100%', maxWidth: 300, margin: '0 15px' }}>
-      <div style={{ fontWeight: 500 }}>Radix Primitives</div>
+      <div style={{ fontWeight: 500 }}>Base UI primitives</div>
       <div>An open-source UI component library.</div>
       <Separator />
       <div style={{ display: 'flex', height: 20, alignItems: 'center' }}>

@@ -4,8 +4,8 @@ import { Separator } from '@/components/common/separator/separator';
 import { StateDot, type StateDotProps } from '@/components/common/state/state';
 import { cn } from '@/utils/class-name';
 import type { IvyIcons } from '@axonivy/ui-icons';
-import * as TabsPrimitive from '@radix-ui/react-tabs';
-import type { ComponentProps, ReactNode } from 'react';
+import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
+import type { ComponentProps, ReactNode, ReactElement } from 'react';
 import {
   inscriptionTabsContent,
   inscriptionTabsContentScrollArea,
@@ -23,33 +23,33 @@ import {
 
 export type TabsProps = ComponentProps<typeof TabsPrimitive.Root> & TabsVariants;
 
-/**
- * Tabs, based on {@link https://www.radix-ui.com/docs/primitives/components/tabs | Radix UI Tabs}
- */
+/** Tabs, built with Base UI. */
 const Tabs = ({ className, variant, ...props }: TabsProps) => (
   <TabsPrimitive.Root className={cn(className, tabs({ variant }), 'ui-tabs')} {...props} />
 );
 Tabs.displayName = TabsPrimitive.Root.displayName;
 
-const TabsList = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) => (
-  <TabsPrimitive.List className={cn(tabsList, className, 'ui-tabs-list')} {...props} />
+const TabsList = ({ className, activateOnFocus = true, ...props }: ComponentProps<typeof TabsPrimitive.List>) => (
+  <TabsPrimitive.List activateOnFocus={activateOnFocus} className={cn(tabsList, className, 'ui-tabs-list')} {...props} />
 );
 TabsList.displayName = TabsPrimitive.List.displayName;
 
-const TabsTrigger = ({ className, children, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) => (
-  <TabsPrimitive.Trigger className={cn(tabsTrigger, className, 'ui-tabs-trigger')} {...props}>
+const TabsTrigger = ({ className, children, ...props }: ComponentProps<typeof TabsPrimitive.Tab>) => (
+  <TabsPrimitive.Tab className={cn(tabsTrigger, className, 'ui-tabs-trigger')} {...props}>
     <Flex className={cn(tabsTriggerContent, 'ui-tabs-trigger-content')} alignItems='center'>
       {children}
     </Flex>
     <Separator decorative orientation='vertical' className={tabsTriggerSeparator} />
-  </TabsPrimitive.Trigger>
+  </TabsPrimitive.Tab>
 );
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+TabsTrigger.displayName = TabsPrimitive.Tab.displayName;
 
-const TabsContent = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) => (
-  <TabsPrimitive.Content className={cn(className, 'ui-tabs-content')} {...props} />
+const TabsContent = ({ className, asChild, children, ...props }: ComponentProps<typeof TabsPrimitive.Panel> & { asChild?: boolean }) => (
+  <TabsPrimitive.Panel render={asChild ? (children as ReactElement) : undefined} className={cn(className, 'ui-tabs-content')} {...props}>
+    {asChild ? undefined : children}
+  </TabsPrimitive.Panel>
 );
-TabsContent.displayName = TabsPrimitive.Content.displayName;
+TabsContent.displayName = TabsPrimitive.Panel.displayName;
 
 export type InscriptionTabProps = {
   id: string;
@@ -89,11 +89,11 @@ const BasicInscriptionTabs = ({ tabs, onChange, value }: BasicInscriptionTabsPro
       <div className={tabsListPlaceholder} />
     </TabsList>
     {tabs.map(tab => (
-      <TabsPrimitive.Content className={cn(inscriptionTabsContent, 'ui-inscription-tabs-content')} key={tab.id} value={tab.id}>
+      <TabsPrimitive.Panel className={cn(inscriptionTabsContent, 'ui-inscription-tabs-content')} key={tab.id} value={tab.id}>
         <Flex direction='column' gap={3} className={inscriptionTabsContentScrollArea}>
           {tab.content}
         </Flex>
-      </TabsPrimitive.Content>
+      </TabsPrimitive.Panel>
     ))}
   </Tabs>
 );

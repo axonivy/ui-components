@@ -41,7 +41,7 @@ export const root = style([
     },
     ':disabled': disabled,
     selectors: {
-      '&[data-state="checked"]': {
+      '&[data-checked]': {
         backgroundColor: vars.color.p75
       }
     }
@@ -61,7 +61,7 @@ export const thumb = style({
   transform: 'translateX(2px)',
   willChange: 'transform',
   selectors: {
-    '&[data-state="checked"]': {
+    '&[data-checked]': {
       backgroundColor: vars.color.p300,
       transform: `translateX(calc(${size} - (${size} * 0.5) - 2px))`,
       color: vars.color.background

@@ -2,7 +2,7 @@ import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { BasicSelect } from '@/components/common/select/select';
 import { IvyIcons } from '@axonivy/ui-icons';
-import { Label } from '@radix-ui/react-label';
+import { Label } from '@/components/common/label/label';
 import { Condition, type ConditionProps } from './condition';
 import { conditionGroupBorder } from './conditionBuilder.css';
 import { useConditionContext, type ConditionGroupData, type LogicOperator } from './conditionContext';
