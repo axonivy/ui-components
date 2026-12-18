@@ -6,7 +6,7 @@ import { IvyIcon } from '@/components/common/icon/icon';
 import { SearchInput } from '@/components/common/input/input';
 import { useTableKeyHandler } from '@/components/common/table/hooks/hooks';
 import { MessageRow, SelectRow } from '@/components/common/table/row/row';
-import { Table, TableBody, TableCell, TableRow } from '@/components/common/table/table';
+import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/common/table/table';
 import { ExpandableCell } from '@/components/common/table/tree/tree';
 import { dataTreeHelper, type DataTableFeatures } from '@/components/common/table/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/common/tabs/tabs';
@@ -14,7 +14,17 @@ import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
 import { flexRender, useTable, type ExpandedState, type Row, type RowSelectionState } from '@tanstack/react-table';
 import { Fragment, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { browserDialog, browserLayout, browserPanel, browserTabContent, browserTableViewport, browserView, info } from './browser.css';
+import {
+  browserDialog,
+  browserLayout,
+  browserLoadMoreButton,
+  browserLoadMoreCell,
+  browserPanel,
+  browserTabContent,
+  browserTableViewport,
+  browserView,
+  info
+} from './browser.css';
 
 export type BrowserDialogContentProps = ComponentProps<typeof DialogContent>;
 
@@ -98,6 +108,11 @@ export type Browser = {
   header?: ReactNode;
   footer?: ReactNode;
   emptyMessage?: string;
+  pagination?: {
+    pageSize: number;
+    loadMoreLabel?: (visibleRows: number, totalRows: number) => string;
+  };
+  canApply?: (row?: Row<DataTableFeatures, BrowserNode>) => boolean;
   infoProvider?: (row?: Row<DataTableFeatures, BrowserNode>) => ReactNode;
   applyModifier?: (row?: Row<DataTableFeatures, BrowserNode>) => BrowserResult;
 };
@@ -120,6 +135,7 @@ function isUseBrowserResult(browser: Browser['browser']): browser is ReturnType<
 const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
   const applyButton = options?.applyBtn;
   const [tab, setTab] = useState(browsers[0]?.name ?? '');
+  const [visibleRowCount, setVisibleRowCount] = useState(browsers[0]?.pagination?.pageSize ?? Number.MAX_SAFE_INTEGER);
   const selectedRow = () => {
     const browser = browsers.find(b => b.name === tab)?.browser;
     if (browser && isUseBrowserResult(browser)) {
@@ -134,12 +150,21 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
     }
     return row?.original.value;
   };
+  const activeBrowser = browsers.find(browser => browser.name === tab);
+  const activeSelectedRow = selectedRow();
+  const changeTab = (name: string) => {
+    setTab(name);
+    setVisibleRowCount(browsers.find(browser => browser.name === name)?.pagination?.pageSize ?? Number.MAX_SAFE_INTEGER);
+  };
   const applyHandler = (doubleClickRow?: Row<DataTableFeatures, BrowserNode>) => {
     const browser = browsers.find(b => b.name === tab);
     if (!browser) {
       return;
     }
     const row = doubleClickRow ?? selectedRow();
+    if (browser.canApply?.(row) === false) {
+      return;
+    }
     if (!row) {
       if (browser.applyModifier !== undefined) {
         apply(browser.name, browser.applyModifier());
@@ -161,7 +186,7 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
     return () => clearTimeout(timeoutId);
   }, []);
   return (
-    <Tabs value={tab} onValueChange={setTab} className={browserView}>
+    <Tabs value={tab} onValueChange={changeTab} className={browserView}>
       <Flex direction='column' className={browserLayout}>
         <TabsList>
           {browsers.map(browser => (
@@ -173,55 +198,81 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
         </TabsList>
 
         <Flex direction='column' justifyContent='space-between' className={browserPanel}>
-          {browsers.map(({ name, header, footer, emptyMessage, browser }) => (
-            <TabsContent key={name} value={name} asChild>
-              <Flex direction='column' className={browserTabContent}>
-                {header}
-                {isUseBrowserResult(browser) ? (
-                  <>
-                    <SearchInput
-                      placeholder={options?.search?.placeholder ?? 'Search'}
-                      ref={searchRef}
-                      value={browser.table.state.globalFilter}
-                      onChange={browser.table.setGlobalFilter}
-                    />
-                    <div className={browserTableViewport}>
-                      <Table onKeyDown={e => browser.handleKeyDown(e, applyHandler)}>
-                        <TableBody>
-                          {browser.table.getRowModel().rows?.length ? (
-                            browser.table.getRowModel().rows.map(row => (
-                              <Fragment key={row.id}>
-                                {row.original.notSelectable ? (
-                                  <TableRow>
-                                    {row.getVisibleCells().map(cell => (
-                                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                                    ))}
-                                  </TableRow>
-                                ) : (
-                                  <SelectRow row={row} onDoubleClick={() => applyHandler(row)}>
-                                    {row.getVisibleCells().map(cell => (
-                                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                                    ))}
-                                  </SelectRow>
-                                )}
-                              </Fragment>
-                            ))
-                          ) : (
-                            <MessageRow message={{ message: emptyMessage ?? 'No results', variant: 'info' }} columnCount={1} />
+          {browsers.map(({ name, header, footer, emptyMessage, pagination, browser }) => {
+            const rows = isUseBrowserResult(browser) ? browser.table.getRowModel().rows : [];
+            const visibleRows = rows.slice(0, visibleRowCount);
+            const pageSize = pagination?.pageSize;
+            const showMoreLabel = pagination?.loadMoreLabel?.(visibleRows.length, rows.length) ?? 'Show more';
+            const columnCount = isUseBrowserResult(browser) ? browser.table.getVisibleLeafColumns().length : 1;
+            return (
+              <TabsContent key={name} value={name} asChild>
+                <Flex direction='column' className={browserTabContent}>
+                  {header}
+                  {isUseBrowserResult(browser) ? (
+                    <>
+                      <SearchInput
+                        placeholder={options?.search?.placeholder ?? 'Search'}
+                        ref={searchRef}
+                        value={browser.table.state.globalFilter}
+                        onChange={value => {
+                          setVisibleRowCount(pageSize ?? Number.MAX_SAFE_INTEGER);
+                          browser.table.setGlobalFilter(value);
+                        }}
+                      />
+                      <div className={browserTableViewport}>
+                        <Table onKeyDown={e => browser.handleKeyDown(e, applyHandler)}>
+                          <TableBody>
+                            {rows.length ? (
+                              visibleRows.map(row => (
+                                <Fragment key={row.id}>
+                                  {row.original.notSelectable ? (
+                                    <TableRow>
+                                      {row.getVisibleCells().map(cell => (
+                                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                                      ))}
+                                    </TableRow>
+                                  ) : (
+                                    <SelectRow row={row} onDoubleClick={() => applyHandler(row)}>
+                                      {row.getVisibleCells().map(cell => (
+                                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                                      ))}
+                                    </SelectRow>
+                                  )}
+                                </Fragment>
+                              ))
+                            ) : (
+                              <MessageRow message={{ message: emptyMessage ?? 'No results', variant: 'info' }} columnCount={1} />
+                            )}
+                          </TableBody>
+                          {pageSize !== undefined && rows.length > visibleRows.length && (
+                            <TableFooter>
+                              <TableRow>
+                                <TableCell colSpan={columnCount} className={browserLoadMoreCell}>
+                                  <Button
+                                    className={browserLoadMoreButton}
+                                    icon={IvyIcons.Dots}
+                                    aria-label={showMoreLabel}
+                                    onClick={() => setVisibleRowCount(count => count + pageSize)}
+                                  >
+                                    {showMoreLabel}
+                                  </Button>
+                                </TableCell>
+                              </TableRow>
+                            </TableFooter>
                           )}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </>
-                ) : (
-                  browser
-                )}
-                {footer}
-              </Flex>
-            </TabsContent>
-          ))}
+                        </Table>
+                      </div>
+                    </>
+                  ) : (
+                    browser
+                  )}
+                  {footer}
+                </Flex>
+              </TabsContent>
+            );
+          })}
           <BasicCollapsible label={options?.info?.label ?? 'Info'} defaultOpen={options?.info?.defaultOpen} style={{ maxHeight: 50 }}>
-            {infoProvider(selectedRow())}
+            {infoProvider(activeSelectedRow)}
           </BasicCollapsible>
           <Flex direction='row' justifyContent='flex-end' gap={2}>
             <Button aria-label={options?.cancelBtn?.label ?? 'Cancel'} onClick={() => apply(tab)} size='large' variant='outline'>
@@ -233,6 +284,7 @@ const BrowsersView = ({ browsers, apply, options }: BrowsersViewProps) => {
               onClick={() => applyHandler()}
               size='large'
               variant='primary'
+              disabled={activeBrowser?.canApply?.(activeSelectedRow) === false}
             >
               {applyButton?.label ?? 'Apply'}
             </Button>
