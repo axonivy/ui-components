@@ -1,5 +1,5 @@
 import preview from '../../../storybook/preview';
-import { expect, screen } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 import { Button } from '@/components/common/button/button';
 import { IvyIcon } from '@/components/common/icon/icon';
 import { IvyIcons } from '@axonivy/ui-icons';
@@ -175,12 +175,15 @@ export const RadioGroup = meta.story({
 });
 
 Checkboxes.test('checkbox selection persists when reopened', async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+  const trigger = canvas.getByRole('button', { name: 'Open' });
+  await userEvent.click(trigger);
+  await waitFor(async () => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
   await expect(screen.getByRole('menuitemcheckbox', { name: 'Activity Bar' })).toHaveAttribute('aria-disabled', 'true');
   await expect(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' })).toBeChecked();
   await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' }));
   await expect(canvas.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-expanded', 'false');
-  await userEvent.click(canvas.getByRole('button', { name: 'Open' }));
+  await userEvent.click(trigger);
+  await waitFor(async () => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
   await expect(screen.getByRole('menuitemcheckbox', { name: 'Status Bar' })).not.toBeChecked();
   await userEvent.keyboard('{Escape}');
 });
