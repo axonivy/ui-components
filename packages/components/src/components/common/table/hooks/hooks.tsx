@@ -67,11 +67,12 @@ export const useTableKeyHandler = <TData extends RowData>({ table, data, options
 
   const handleKeyDown = (
     event: KeyboardEvent<HTMLTableElement>,
-    onEnterAction?: (row: Row<DataTableFeatures, TData>) => void
+    onEnterAction?: (row: Row<DataTableFeatures, TData>) => void,
+    onRowNavigate?: (row: Row<DataTableFeatures, TData>) => void
   ) => {
     const actions: Record<string, () => void> = {
-      ArrowUp: () => handleArrowKeyUpDown(event, -1),
-      ArrowDown: () => handleArrowKeyUpDown(event, 1),
+      ArrowUp: () => handleArrowKeyUpDown(event, -1, onRowNavigate),
+      ArrowDown: () => handleArrowKeyUpDown(event, 1, onRowNavigate),
       ArrowLeft: () => toggleExpand(false, table.getSelectedRowModel().flatRows[0], options?.lazyLoadChildren),
       ArrowRight: () => toggleExpand(true, table.getSelectedRowModel().flatRows[0], options?.lazyLoadChildren),
       Tab: () => options?.resetSelectionOnTab && table.resetRowSelection(),
@@ -91,7 +92,11 @@ export const useTableKeyHandler = <TData extends RowData>({ table, data, options
     }
   };
 
-  const handleArrowKeyUpDown = (event: KeyboardEvent<HTMLTableElement>, direction: -1 | 1) => {
+  const handleArrowKeyUpDown = (
+    event: KeyboardEvent<HTMLTableElement>,
+    direction: -1 | 1,
+    onRowNavigate?: (row: Row<DataTableFeatures, TData>) => void
+  ) => {
     event.preventDefault();
     const { multiSelect = false, reorder } = options || {};
     const allRows = table.getRowModel().rows;
@@ -112,12 +117,19 @@ export const useTableKeyHandler = <TData extends RowData>({ table, data, options
       setRootIndex(newReorderIndex);
     } else if (event.shiftKey && multiSelect) {
       toggleMultiRowSelection(direction, newSelectIndex, allRows, selectedRows);
+      const selectedRow = newSelectIndex === undefined ? undefined : allRows[newSelectIndex];
+      if (selectedRow !== undefined) {
+        onRowNavigate?.(selectedRow);
+      }
     } else {
       const selectedRow = allRows[newReorderIndex];
       table.resetRowSelection();
       selectedRow?.toggleSelected();
       setRootIndex(newReorderIndex);
       scrollToNextRow(event, newReorderIndex);
+      if (selectedRow !== undefined) {
+        onRowNavigate?.(selectedRow);
+      }
     }
   };
 
