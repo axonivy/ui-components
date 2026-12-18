@@ -71,9 +71,6 @@ function SelectCell<TData extends RowData>({ cell, className, ...props }: Select
           e.preventDefault();
           selectNextPreviousCell(e.currentTarget as HTMLButtonElement, cell, -1);
         }
-        if (e.key === 'Enter') {
-          setOpen(old => !old);
-        }
       }}
       onOpenChange={setOpen}
       open={open}

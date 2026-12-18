@@ -26,39 +26,54 @@ export const trigger = style({
 });
 
 export const triggerIcon = style({
-  fontSize: 16
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  fontSize: 16,
+  lineHeight: 1
 });
 
 export const scrollButton = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: vars.size.s1
+  padding: vars.size.s1,
+  left: 0,
+  right: 0,
+  zIndex: 1,
+  backgroundColor: vars.color.background,
+  selectors: {
+    '&[data-direction="up"]': { top: 0 },
+    '&[data-direction="down"]': { bottom: 0 }
+  }
 });
 
 export const content = style({
-  maxHeight: 'min(var(--radix-popper-available-height), 20rem)',
-  width: 'var(--radix-popper-anchor-width)',
+  maxHeight: 'min(var(--available-height), 20rem)',
+  width: 'var(--anchor-width)',
   backgroundColor: vars.color.background,
   padding: 0,
   zIndex: 10,
   boxShadow: vars.shadow.editor,
   borderRadius: vars.border.r2,
+  display: 'flex',
+  flexDirection: 'column',
   overflow: 'hidden',
   position: 'relative',
   border: vars.border.basic,
   animationDuration: '200ms',
   selectors: {
-    '&[data-state="open"][data-side="top"]': {
+    '&[data-open][data-side="top"]': {
       animationName: slideDownAndFade
     },
-    '&[data-state="open"][data-side="right"]': {
+    '&[data-open][data-side="right"]': {
       animationName: slideLeftAndFade
     },
-    '&[data-state="open"][data-side="bottom"]': {
+    '&[data-open][data-side="bottom"]': {
       animationName: slideUpAndFade
     },
-    '&[data-state="open"][data-side="left"]': {
+    '&[data-open][data-side="left"]': {
       animationName: slideRightAndFade
     }
   },
@@ -70,6 +85,8 @@ export const content = style({
 });
 
 export const viewport = style({
+  minHeight: 0,
+  overflowY: 'auto',
   padding: vars.size.s1
 });
 
@@ -92,7 +109,7 @@ export const item = style({
     '&[data-highlighted]': {
       background: vars.color.p50
     },
-    '&[data-state="checked"]': {
+    '&[data-selected]': {
       background: vars.color.p300,
       color: vars.color.background
     },
@@ -119,6 +136,6 @@ export const seperator = style({
 
 export const basicSelectItemLabel = style({
   whiteSpace: 'nowrap',
-  overflow: 'hidden',
+  overflow: 'auto',
   textOverflow: 'ellipsis'
 });

@@ -4,8 +4,8 @@ import { vars } from '@/styles/theme.css';
 import { style } from '@vanilla-extract/css';
 
 export const content = style({
-  maxHeight: 'min(var(--radix-popper-available-height), 20rem)',
-  width: 'var(--radix-popper-anchor-width)',
+  maxHeight: 'min(var(--available-height), 20rem)',
+  width: 'var(--anchor-width)',
   backgroundColor: vars.color.background,
   padding: 0,
   zIndex: 10,
@@ -16,16 +16,16 @@ export const content = style({
   border: vars.border.basic,
   animationDuration: '200ms',
   selectors: {
-    '&[data-state="open"][data-side="top"]': {
+    '&[data-open][data-side="top"]': {
       animationName: slideDownAndFade
     },
-    '&[data-state="open"][data-side="right"]': {
+    '&[data-open][data-side="right"]': {
       animationName: slideLeftAndFade
     },
-    '&[data-state="open"][data-side="bottom"]': {
+    '&[data-open][data-side="bottom"]': {
       animationName: slideUpAndFade
     },
-    '&[data-state="open"][data-side="left"]': {
+    '&[data-open][data-side="left"]': {
       animationName: slideRightAndFade
     }
   },

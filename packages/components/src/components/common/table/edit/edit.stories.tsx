@@ -111,7 +111,7 @@ Default.test('select', async ({ canvas, userEvent }) => {
   await expect(select).toHaveTextContent('Success');
 
   await userEvent.click(requireElement(select));
-  await expect(screen.getByRole('listbox')).toBeInTheDocument();
+  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');
@@ -135,7 +135,7 @@ Default.test('combobox', async ({ canvas, userEvent }) => {
   await expect(combobox).toHaveValue('316');
 
   await userEvent.click(requireElement(combobox));
-  await expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');
@@ -143,7 +143,10 @@ Default.test('combobox', async ({ canvas, userEvent }) => {
   await expect(canvas.getAllByRole('combobox')[1]).toHaveValue('123');
 });
 
-const setupTable = async (canvas: ReturnType<typeof within>, user: { click: (element: Element) => Promise<void>; keyboard: (keys: string) => Promise<void> }) => {
+const setupTable = async (
+  canvas: ReturnType<typeof within>,
+  user: { click: (element: Element) => Promise<void>; keyboard: (keys: string) => Promise<void> }
+) => {
   const rows = canvas.getAllByRole('row');
   await expect(rows[1]).toHaveAttribute('data-state', 'unselected');
   await user.click(requireElement(rows[1]));
@@ -205,7 +208,7 @@ Default.test('open select menu with enter and nav with arrow', async ({ canvas, 
   await user.keyboard('[Tab]');
   await expect(rows[1]?.getElementsByTagName('td')[0]?.getElementsByTagName('button')[0]).toHaveFocus();
   await user.keyboard('[Enter]');
-  await expect(screen.getByRole('listbox')).toBeInTheDocument();
+  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');
@@ -222,7 +225,7 @@ Default.test('open combobox menu with enter and nav with arrow', async ({ canvas
   await user.keyboard('[Tab]');
   await expect(rows[1]?.getElementsByTagName('td')[2]?.getElementsByTagName('input')[0]).toHaveFocus();
   await user.keyboard('[Enter]');
-  await expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');

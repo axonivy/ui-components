@@ -3,8 +3,8 @@ import { IvyIcon } from '@/components/common/icon/icon';
 import { useReadonly } from '@/context/useReadonly';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import * as SelectPrimitive from '@radix-ui/react-select';
-import { useMemo, type ComponentProps } from 'react';
+import { Select as SelectPrimitive } from '@base-ui/react/select';
+import { useMemo, type ReactElement, type ComponentProps } from 'react';
 import {
   basicSelectItemLabel,
   content,
@@ -19,85 +19,140 @@ import {
 } from './select.css';
 
 /**
- * Select, based on {@link https://www.radix-ui.com/docs/primitives/components/select | Radix UI Select}
+ * Select, based on {@link https://base-ui.com/react/components/select | Base UI Select}
  * Also see {@link BasicSelect}
  */
-const Select = ({ disabled, ...props }: SelectPrimitive.SelectProps) => {
+type SelectProps = Omit<SelectPrimitive.Root.Props<string>, 'onValueChange'> & { onValueChange?: (value: string) => void };
+
+const Select = ({ disabled, onValueChange, ...props }: SelectProps) => {
   const readonly = useReadonly();
-  return <SelectPrimitive.Root disabled={readonly || disabled} {...props} />;
+  return <SelectPrimitive.Root disabled={readonly || disabled} onValueChange={value => onValueChange?.(value ?? '')} {...props} />;
 };
-Select.displayName = SelectPrimitive.Root.displayName;
+Select.displayName = 'Root';
 
 const SelectGroup = SelectPrimitive.Group;
 
 const SelectValue = SelectPrimitive.Value;
 
-const SelectTrigger = ({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) => {
+const SelectTrigger = ({
+  className,
+  children,
+  onKeyDown,
+  ...props
+}: Omit<ComponentProps<typeof SelectPrimitive.Trigger>, 'className'> & { className?: string }) => {
   const { inputProps } = useField();
   return (
-    <SelectPrimitive.Trigger className={cn(trigger, className, 'ui-select-trigger')} {...inputProps} {...props}>
+    <SelectPrimitive.Trigger
+      className={cn(trigger, className, 'ui-select-trigger')}
+      {...inputProps}
+      {...props}
+      onKeyDown={event => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented) event.preventBaseUIHandler();
+      }}
+    >
       {children}
-      <SelectPrimitive.Icon asChild>
-        <IvyIcon icon={IvyIcons.Chevron} rotate={90} className={triggerIcon} />
-      </SelectPrimitive.Icon>
+      <SelectPrimitive.Icon render={<IvyIcon icon={IvyIcons.Chevron} rotate={90} className={triggerIcon} />}>{null}</SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 };
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
+SelectTrigger.displayName = 'Trigger';
 
-const SelectScrollUpButton = ({ className, ...props }: ComponentProps<typeof SelectPrimitive.ScrollUpButton>) => (
-  <SelectPrimitive.ScrollUpButton className={cn(scrollButton, className)} {...props}>
+const SelectScrollUpButton = ({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof SelectPrimitive.ScrollUpArrow>, 'className'> & { className?: string }) => (
+  <SelectPrimitive.ScrollUpArrow className={cn(scrollButton, className)} {...props}>
     <IvyIcon icon={IvyIcons.Chevron} rotate={270} />
-  </SelectPrimitive.ScrollUpButton>
+  </SelectPrimitive.ScrollUpArrow>
 );
-SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
+SelectScrollUpButton.displayName = 'ScrollUpArrow';
 
-const SelectScrollDownButton = ({ className, ...props }: ComponentProps<typeof SelectPrimitive.ScrollDownButton>) => (
-  <SelectPrimitive.ScrollDownButton className={cn(scrollButton, className)} {...props}>
+const SelectScrollDownButton = ({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof SelectPrimitive.ScrollDownArrow>, 'className'> & { className?: string }) => (
+  <SelectPrimitive.ScrollDownArrow className={cn(scrollButton, className)} {...props}>
     <IvyIcon icon={IvyIcons.Chevron} rotate={90} />
-  </SelectPrimitive.ScrollDownButton>
+  </SelectPrimitive.ScrollDownArrow>
 );
-SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName;
+SelectScrollDownButton.displayName = 'ScrollDownArrow';
 
 const SelectContent = ({
   className,
   children,
   position = 'popper',
   sideOffset = 4,
+  side,
+  align,
+  alignOffset,
+  collisionPadding,
+  container,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Content>) => (
-  <SelectPrimitive.Portal>
-    <SelectPrimitive.Content className={cn(content, className, 'ui-select-content')} position={position} sideOffset={sideOffset} {...props}>
-      <SelectScrollUpButton />
-      <SelectPrimitive.Viewport className={cn(viewport)}>{children}</SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
-    </SelectPrimitive.Content>
+}: Omit<SelectPrimitive.Popup.Props, 'className'> & { className?: string; position?: 'popper' | 'item-aligned' } & Pick<
+    SelectPrimitive.Positioner.Props,
+    'side' | 'align' | 'alignOffset' | 'sideOffset' | 'collisionPadding'
+  > &
+  Pick<SelectPrimitive.Portal.Props, 'container'>) => (
+  <SelectPrimitive.Portal container={container}>
+    <SelectPrimitive.Positioner
+      className='z-50'
+      alignItemWithTrigger={position === 'item-aligned'}
+      sideOffset={sideOffset}
+      side={side}
+      align={align}
+      alignOffset={alignOffset}
+      collisionPadding={collisionPadding}
+    >
+      <SelectPrimitive.Popup className={cn(content, className, 'ui-select-content')} {...props}>
+        <SelectScrollUpButton />
+        <SelectPrimitive.List className={viewport}>{children}</SelectPrimitive.List>
+        <SelectScrollDownButton />
+      </SelectPrimitive.Popup>
+    </SelectPrimitive.Positioner>
   </SelectPrimitive.Portal>
 );
-SelectContent.displayName = SelectPrimitive.Content.displayName;
+SelectContent.displayName = 'SelectContent';
 
-const SelectLabel = ({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) => (
-  <SelectPrimitive.Label className={cn(label, className, 'ui-select-label')} {...props} />
+const SelectLabel = ({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof SelectPrimitive.GroupLabel>, 'className'> & { className?: string }) => (
+  <SelectPrimitive.GroupLabel className={cn(label, className, 'ui-select-label')} {...props} />
 );
-SelectLabel.displayName = SelectPrimitive.Label.displayName;
+SelectLabel.displayName = 'GroupLabel';
 
-const SelectItem = ({ className, children, asChild, ...props }: ComponentProps<typeof SelectPrimitive.Item>) => (
-  <SelectPrimitive.Item className={cn(item, className, 'ui-select-item')} {...props}>
+const SelectItem = ({
+  className,
+  children,
+  asChild,
+  ...props
+}: Omit<ComponentProps<typeof SelectPrimitive.Item>, 'className'> & { className?: string; asChild?: boolean }) => (
+  <SelectPrimitive.Item
+    className={cn(item, className, 'ui-select-item')}
+    label={typeof children === 'string' ? children : undefined}
+    {...props}
+  >
     <SelectPrimitive.ItemIndicator className={itemIcon}>
       <IvyIcon icon={IvyIcons.Check} />
     </SelectPrimitive.ItemIndicator>
-    <SelectPrimitive.ItemText asChild={asChild}>{children}</SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText render={asChild ? (children as ReactElement) : undefined}>
+      {asChild ? undefined : children}
+    </SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
 );
-SelectItem.displayName = SelectPrimitive.Item.displayName;
+SelectItem.displayName = 'Item';
 
-const SelectSeparator = ({ className, ...props }: ComponentProps<typeof SelectPrimitive.Separator>) => (
+const SelectSeparator = ({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof SelectPrimitive.Separator>, 'className'> & { className?: string }) => (
   <SelectPrimitive.Separator className={cn(seperator, className, 'ui-select-separator')} {...props} />
 );
-SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
+SelectSeparator.displayName = 'Separator';
 
-export type BasicSelectProps = SelectPrimitive.SelectProps &
-  Pick<SelectPrimitive.SelectValueProps, 'placeholder' | 'tabIndex' | 'onKeyDown'> & {
+export type BasicSelectProps = Omit<SelectProps, 'items'> &
+  Pick<SelectPrimitive.Value.Props, 'placeholder' | 'tabIndex' | 'onKeyDown'> & {
     items: ReadonlyArray<{ value: string; label: string; info?: string }>;
     emptyItem?: boolean;
     className?: string;
@@ -135,7 +190,13 @@ const BasicSelect = ({
   };
 
   return (
-    <Select value={value} onValueChange={onInternalValueChange} defaultValue={defaultValue} {...props}>
+    <Select
+      items={items}
+      value={value === '' ? null : value}
+      onValueChange={onInternalValueChange}
+      defaultValue={defaultValue === '' ? null : defaultValue}
+      {...props}
+    >
       <SelectTrigger className={className} onKeyDown={onKeyDown}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

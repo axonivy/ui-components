@@ -8,7 +8,8 @@ import { Input } from '@/components/common/input/input';
 import { BasicSelect } from '@/components/common/select/select';
 import { Textarea } from '@/components/common/textarea/textarea';
 import { IvyIcons } from '@axonivy/ui-icons';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
+import { BasicCombobox, BasicMultiCombobox } from '@/components/common/combobox/combobox';
 import {
   BasicDialogContent,
   Dialog,
@@ -94,7 +95,6 @@ export const Default = meta.story({
                 <Combobox
                   value=''
                   onChange={() => {}}
-                  renderInContainer={true}
                   options={[
                     { value: 'bmv' },
                     { value: 'volvo' },
@@ -154,7 +154,7 @@ export const WithBasicDialogContent = meta.story({
               <BasicSelect items={fruits} />
             </BasicField>
             <BasicField label='Car'>
-              <Combobox value='' onChange={() => {}} renderInContainer={true} options={[{ value: 'bmv' }, { value: 'volvo' }]} />
+              <Combobox value='' onChange={() => {}} options={[{ value: 'bmv' }, { value: 'volvo' }]} />
             </BasicField>
           </BasicDialogContent>
         </DialogContent>
@@ -171,4 +171,76 @@ Default.test('BasicDialog', async ({ userEvent }) => {
   await waitFor(async () => {
     await expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   });
+});
+
+export const NestedPopups = meta.story({
+  render: () => {
+    const [car, setCar] = useState('');
+    return (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Open nested controls</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Nested controls</DialogTitle>
+          <DialogDescription>Menus portal to the document body without a container workaround.</DialogDescription>
+          <BasicField label='Language'>
+            <BasicCombobox
+              items={[
+                { value: 'ts', label: 'TypeScript' },
+                { value: 'java', label: 'Java' }
+              ]}
+            />
+          </BasicField>
+          <BasicField label='Languages'>
+            <BasicMultiCombobox
+              items={[
+                { value: 'ts', label: 'TypeScript' },
+                { value: 'java', label: 'Java' }
+              ]}
+            />
+          </BasicField>
+          <BasicField label='Car'>
+            <Combobox value={car} onChange={setCar} options={[{ value: 'Volvo' }, { value: 'Audi' }]} />
+          </BasicField>
+          <BasicField label='Fruit'>
+            <BasicSelect items={fruits} />
+          </BasicField>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
+
+NestedPopups.test('nested menus and focus restoration', async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole('button', { name: 'Open nested controls' });
+  await userEvent.click(trigger);
+  const language = await screen.findByRole('combobox', { name: 'Language' });
+  await userEvent.type(language, 'Type');
+  await userEvent.click(await screen.findByRole('option', { name: 'TypeScript' }));
+  await expect(language).toHaveValue('TypeScript');
+  const languages = screen.getByRole('combobox', { name: 'Languages' });
+  await userEvent.type(languages, 'Java');
+  await userEvent.click(await screen.findByRole('option', { name: 'Java' }));
+  await expect(screen.getByLabelText('Java')).toBeVisible();
+  await expect(screen.getByRole('dialog')).toBeVisible();
+  const car = screen.getByRole('combobox', { name: 'Car' });
+  await userEvent.type(car, 'Vol');
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'Volvo' })).toBeVisible());
+  await expect(car).toHaveFocus();
+  await expect(car).toHaveAttribute('aria-expanded', 'true');
+  await userEvent.keyboard('[Escape]');
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  await expect(screen.getByRole('dialog')).toBeVisible();
+  await expect(car).toHaveFocus();
+  await userEvent.clear(car);
+  await userEvent.type(car, 'Vol');
+  await userEvent.click(await screen.findByRole('option', { name: 'Volvo' }));
+  await expect(car).toHaveValue('Volvo');
+  await userEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Banana' }));
+  await expect(screen.getByRole('combobox', { name: 'Fruit' })).toHaveTextContent('Banana');
+  await userEvent.keyboard('[Escape]');
+  await waitFor(async () => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await expect(trigger).toHaveFocus();
 });

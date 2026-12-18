@@ -86,16 +86,16 @@ Default.test('open / close', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   const trigger = canvas.getByRole('button', { name: 'toggle menu' });
   await expect(input).toHaveAttribute('aria-expanded', 'false');
-  await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 
   await userEvent.click(trigger);
-  await expect(input).toHaveAttribute('aria-expanded', 'true');
-  await expect(screen.getByRole('dialog')).toHaveTextContent('en');
-  await expect(screen.getAllByRole('option')).toHaveLength(12);
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'true'));
+  await expect(screen.getByRole('listbox')).toHaveTextContent('en');
+  await expect(await screen.findAllByRole('option')).toHaveLength(12);
 
   await userEvent.click(trigger);
-  await expect(input).toHaveAttribute('aria-expanded', 'false');
-  await waitFor(async () => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await waitFor(async () => expect(input).toHaveAttribute('aria-expanded', 'false'));
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
 });
 
 Default.test('select', async ({ canvas, userEvent }) => {
@@ -103,8 +103,8 @@ Default.test('select', async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole('button', { name: 'toggle menu' });
 
   await userEvent.click(trigger);
-  await userEvent.click(screen.getByRole('option', { name: 'fr' }));
-  await waitFor(async () => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await userEvent.click(await screen.findByRole('option', { name: 'fr' }));
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   await expect(input).toHaveValue('fr');
 });
 
@@ -114,11 +114,11 @@ Default.test('keyboard', async ({ canvas, userEvent }) => {
   await expect(input).toHaveFocus();
 
   await userEvent.keyboard('e');
-  await expect(screen.getAllByRole('option')).toHaveLength(3);
+  await expect(await screen.findAllByRole('option')).toHaveLength(3);
 
   await userEvent.keyboard('[ArrowDown]');
-  await expect(screen.getAllByRole('option')[0]).toHaveAttribute('data-highlighted');
-  await expect(screen.getAllByRole('option')[1]).not.toHaveAttribute('data-highlighted');
+  await expect((await screen.findAllByRole('option'))[0]).toHaveAttribute('data-highlighted');
+  await expect((await screen.findAllByRole('option'))[1]).not.toHaveAttribute('data-highlighted');
 
   await userEvent.keyboard('[Enter]');
   await expect(input).toHaveValue('en');
@@ -127,7 +127,7 @@ Default.test('keyboard', async ({ canvas, userEvent }) => {
 WithExtendedItem.test('custom item and filter', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   await userEvent.type(input, 'crazy');
-  await expect(screen.getAllByRole('option')).toHaveLength(1);
+  await expect(await screen.findAllByRole('option')).toHaveLength(1);
 
   await userEvent.click(screen.getByRole('option'));
   await expect(input).toHaveValue('fr');
@@ -165,4 +165,21 @@ Default.test('disabled mode', { args: { disabled: true } }, async ({ canvas }) =
 WithFieldset.test('label', async ({ canvas }) => {
   const input = canvas.getByRole('combobox', { name: 'Many entries' });
   await expect(input).toBeInTheDocument();
+});
+
+Default.test('free text commits on blur', { args: { onChange: fn() } }, async ({ canvas, userEvent, args }) => {
+  const input = canvas.getByRole('combobox');
+  await userEvent.type(input, 'Custom language');
+  await expect(args.onChange).not.toHaveBeenCalled();
+  await userEvent.tab();
+  await expect(args.onChange).toHaveBeenCalledWith('Custom language');
+});
+
+Default.test('outside click dismisses menu', async ({ canvas, userEvent }) => {
+  const input = canvas.getByRole('combobox');
+  await userEvent.click(canvas.getByRole('button', { name: 'toggle menu' }));
+  await waitFor(async () => expect(screen.getByRole('listbox')).toBeVisible());
+  await userEvent.click(document.body);
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
 });

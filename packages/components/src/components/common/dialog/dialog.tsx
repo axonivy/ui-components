@@ -2,39 +2,54 @@ import { Button } from '@/components/common/button/button';
 import { Flex } from '@/components/common/flex/flex';
 import { cn } from '@/utils/class-name';
 import { IvyIcons } from '@axonivy/ui-icons';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import type { ComponentProps, ReactNode } from 'react';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { basicContent, basicContentContainer, content, contentClose, description, footer, header, overlay, title } from './dialog.css';
 
 /**
- * Dialog, based on {@link https://www.radix-ui.com/docs/primitives/components/dialog | Radix UI Dialog}
+ * Dialog, based on {@link https://base-ui.com/react/components/dialog | Base UI Dialog}
  */
 const Dialog = (props: ComponentProps<typeof DialogPrimitive.Root>) => <DialogPrimitive.Root {...props} />;
-Dialog.displayName = DialogPrimitive.Root.displayName;
+Dialog.displayName = 'Root';
 
-const DialogTrigger = DialogPrimitive.Trigger;
+const DialogTrigger = ({ asChild, children, ...props }: ComponentProps<typeof DialogPrimitive.Trigger> & { asChild?: boolean }) => (
+  <DialogPrimitive.Trigger render={asChild ? (children as ReactElement) : undefined} {...props}>
+    {asChild ? undefined : children}
+  </DialogPrimitive.Trigger>
+);
 
 const DialogPortal = DialogPrimitive.Portal;
 
-const DialogClose = DialogPrimitive.Close;
-
-const DialogOverlay = ({ className, ...props }: ComponentProps<typeof DialogPrimitive.Overlay>) => (
-  <DialogPrimitive.Overlay className={cn(overlay, className, 'ui-dialog-overlay')} {...props} />
+const DialogClose = ({ asChild, children, ...props }: ComponentProps<typeof DialogPrimitive.Close> & { asChild?: boolean }) => (
+  <DialogPrimitive.Close render={asChild ? (children as ReactElement) : undefined} {...props}>
+    {asChild ? undefined : children}
+  </DialogPrimitive.Close>
 );
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
-const DialogContent = ({ className, children, ...props }: ComponentProps<typeof DialogPrimitive.Content>) => (
+const DialogOverlay = ({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof DialogPrimitive.Backdrop>, 'className'> & { className?: string }) => (
+  <DialogPrimitive.Backdrop className={cn(overlay, className, 'ui-dialog-overlay')} {...props} />
+);
+DialogOverlay.displayName = 'Backdrop';
+
+const DialogContent = ({
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof DialogPrimitive.Popup>, 'className'> & { className?: string }) => (
   <DialogPortal>
     <DialogOverlay />
-    <DialogPrimitive.Content className={cn(content, className, 'ui-dialog-content')} {...props}>
+    <DialogPrimitive.Popup className={cn(content, className, 'ui-dialog-content')} {...props}>
       {children}
       <DialogClose asChild>
-        <Button icon={IvyIcons.Close} className={contentClose} />
+        <Button aria-label='Close dialog' icon={IvyIcons.Close} className={contentClose} />
       </DialogClose>
-    </DialogPrimitive.Content>
+    </DialogPrimitive.Popup>
   </DialogPortal>
 );
-DialogContent.displayName = DialogPrimitive.Content.displayName;
+DialogContent.displayName = 'Popup';
 
 const DialogHeader = ({ className, ...props }: ComponentProps<typeof Flex>) => (
   <Flex direction='column' gap={2} className={cn(header, className, 'ui-dialog-header')} {...props} />
@@ -46,15 +61,18 @@ const DialogFooter = ({ className, ...props }: ComponentProps<typeof Flex>) => (
 );
 DialogFooter.displayName = 'DialogFooter';
 
-const DialogTitle = ({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) => (
+const DialogTitle = ({ className, ...props }: Omit<ComponentProps<typeof DialogPrimitive.Title>, 'className'> & { className?: string }) => (
   <DialogPrimitive.Title className={cn(title, className, 'ui-dialog-title')} {...props} />
 );
-DialogTitle.displayName = DialogPrimitive.Title.displayName;
+DialogTitle.displayName = 'Title';
 
-const DialogDescription = ({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) => (
+const DialogDescription = ({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof DialogPrimitive.Description>, 'className'> & { className?: string }) => (
   <DialogPrimitive.Description className={cn(description, className, 'ui-dialog-description')} {...props} />
 );
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
+DialogDescription.displayName = 'Description';
 
 type BasicDialogHeaderProps = {
   title: string;

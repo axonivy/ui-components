@@ -143,7 +143,7 @@ Basic.test('Starts closed with empty messages', { args: { state: { messages: [] 
 });
 
 Basic.test('Starts closed with messages and defaultOpen false', { args: { defaultOpen: false } }, async ({ canvas }) => {
-  await expect(canvas.getByRole('button', { name: 'Basic' })).toHaveAttribute('data-state', 'closed');
+  await expect(canvas.getByRole('button', { name: 'Basic warning: there is a warning in here' })).toHaveAttribute('data-state', 'closed');
 });
 
 Basic.test('Starts open with messages', async ({ canvas }) => {
