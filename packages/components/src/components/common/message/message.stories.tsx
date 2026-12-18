@@ -1,5 +1,5 @@
 import preview from '../../../storybook/preview';
-import { expect, fn, screen } from 'storybook/test';
+import { expect, fn, screen, waitFor } from 'storybook/test';
 import { BasicField } from '@/components/common/field/field';
 import { Input } from '@/components/common/input/input';
 import { Message } from './message';
@@ -104,9 +104,11 @@ Default.test(
   async ({ canvas, userEvent, args }) => {
     const reference = canvas.getByRole('button', { name: 'Open documentation' });
     await expect(canvas.getByRole('paragraph')).toContainElement(reference);
-    await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    await expect(screen.queryByText('Open documentation')).not.toBeInTheDocument();
     await userEvent.hover(reference);
-    await expect(await screen.findByRole('tooltip')).toHaveTextContent('Open documentation');
+    await waitFor(async () => expect(screen.getByText('Open documentation')).toBeVisible());
+    await expect(reference).toHaveAccessibleName('Open documentation');
+    await expect(reference).not.toHaveAttribute('aria-describedby');
     await expect(args.reference?.openUrl).not.toHaveBeenCalled();
     await userEvent.click(reference);
     await expect(args.reference?.openUrl).toHaveBeenCalledTimes(1);

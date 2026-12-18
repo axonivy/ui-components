@@ -74,6 +74,7 @@ const Combobox = <T extends ComboboxOption>({
     getMenuProps,
     getInputProps,
     openMenu,
+    closeMenu,
     highlightedIndex,
     setHighlightedIndex,
     getItemProps,
@@ -114,13 +115,23 @@ const Combobox = <T extends ComboboxOption>({
   }, [options, selectItem, value]);
   const readonly = useReadonly();
   return (
-    <Popover open={isOpen}>
+    <Popover
+      open={isOpen}
+      onOpenChange={(open, details) => {
+        // Downshift owns clicks on the input and toggle button. Closing here too
+        // would make its toggle handler reopen the menu on the same click.
+        if (details.reason === 'outside-press' && containerRef.current?.contains(details.event.target as Node)) return;
+        if (!open) closeMenu();
+      }}
+    >
       <div className='ui-combobox' ref={containerRef}>
         <PopoverAnchor asChild>
           <InputGroup className={className}>
             <Input
               {...getInputProps({
                 onKeyDown: e => {
+                  // Escape belongs to the open combobox, not its enclosing dialog.
+                  if (e.key === 'Escape' && isOpen) e.stopPropagation();
                   if (e.key === 'Enter') {
                     if (!isOpen) {
                       openMenu();
@@ -145,27 +156,27 @@ const Combobox = <T extends ComboboxOption>({
             />
           </InputGroup>
         </PopoverAnchor>
-        <div {...getMenuProps()}>
-          <PopoverContent
-            onOpenAutoFocus={e => e.preventDefault()}
-            onMouseDown={e => e.preventDefault()}
-            className={cn(content, 'ui-combobox-menu')}
-            container={renderInContainer ? containerRef.current : undefined}
-          >
-            {filteredItems.map((item, index) => (
-              <Flex
-                gap={2}
-                className={cn(itemClass, 'ui-combobox-item')}
-                data-highlighted={highlightedIndex === index ? '' : undefined}
-                data-state={selectedItem?.value === item.value ? 'checked' : 'unchecked'}
-                key={item.value}
-                {...getItemProps({ item, index })}
-              >
-                {itemRender(item)}
-              </Flex>
-            ))}
-          </PopoverContent>
-        </div>
+        <PopoverContent
+          {...getMenuProps({}, { suppressRefError: true })}
+          initialFocus={false}
+          finalFocus={false}
+          onMouseDown={e => e.preventDefault()}
+          className={cn(content, 'ui-combobox-menu')}
+          container={renderInContainer ? containerRef.current : undefined}
+        >
+          {filteredItems.map((item, index) => (
+            <Flex
+              gap={2}
+              className={cn(itemClass, 'ui-combobox-item')}
+              data-highlighted={highlightedIndex === index ? '' : undefined}
+              data-state={selectedItem?.value === item.value ? 'checked' : 'unchecked'}
+              key={item.value}
+              {...getItemProps({ item, index })}
+            >
+              {itemRender(item)}
+            </Flex>
+          ))}
+        </PopoverContent>
       </div>
     </Popover>
   );

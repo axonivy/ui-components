@@ -25,7 +25,13 @@ const StateDot = ({ state, messages = [], size = 'normal', className, ...props }
     <TooltipProvider>
       <Tooltip delayDuration={500}>
         <TooltipTrigger asChild>
-          <div className={cn(dot({ state: dotState, size }), className, 'ui-state-dot')} data-state={dotState} role='status' {...props} />
+          <div
+            className={cn(dot({ state: dotState, size }), className, 'ui-state-dot')}
+            data-state={dotState}
+            role='status'
+            aria-label={[dotState, ...messages.map(message => message.message)].filter(Boolean).join(': ') || undefined}
+            {...props}
+          />
         </TooltipTrigger>
         {messages.length > 0 && (
           <TooltipContent collisionPadding={10} sideOffset={10}>

@@ -2,7 +2,7 @@ import preview from '../../../storybook/preview';
 import { expect, screen, waitFor } from 'storybook/test';
 import { ReadonlyProvider } from '@/context/useReadonly';
 import { BasicField } from '@/components/common/field/field';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   BasicSelect,
   Select,
@@ -23,20 +23,28 @@ const meta = preview.meta({
   }
 });
 
+const fruits = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'banana', label: 'Banana' },
+  { value: 'blueberry', label: 'Blueberry' },
+  { value: 'grapes', label: 'Grapes' },
+  { value: 'pineapple', label: 'Pineapple' }
+];
+
 export const Default = meta.story({
   render: props => (
-    <Select {...props}>
+    <Select items={fruits} {...props}>
       <SelectTrigger>
         <SelectValue placeholder='Select a fruit' />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
           <SelectLabel>Fruits</SelectLabel>
-          <SelectItem value='apple'>Apple</SelectItem>
-          <SelectItem value='banana'>Banana</SelectItem>
-          <SelectItem value='blueberry'>Blueberry</SelectItem>
-          <SelectItem value='grapes'>Grapes</SelectItem>
-          <SelectItem value='pineapple'>Pineapple</SelectItem>
+          {fruits.map(fruit => (
+            <SelectItem key={fruit.value} value={fruit.value}>
+              {fruit.label}
+            </SelectItem>
+          ))}
         </SelectGroup>
       </SelectContent>
     </Select>
@@ -99,60 +107,82 @@ export const WithFieldset = meta.story({
   )
 });
 
+const timezones = [
+  {
+    label: 'North America',
+    items: [
+      { value: 'est', label: 'Eastern Standard Time (EST)' },
+      { value: 'cst', label: 'Central Standard Time (CST)' },
+      { value: 'mst', label: 'Mountain Standard Time (MST)' },
+      { value: 'pst', label: 'Pacific Standard Time (PST)' },
+      { value: 'akst', label: 'Alaska Standard Time (AKST)' },
+      { value: 'hst', label: 'Hawaii Standard Time (HST)' }
+    ]
+  },
+  {
+    label: 'Europe & Africa',
+    items: [
+      { value: 'gmt', label: 'Greenwich Mean Time (GMT)' },
+      { value: 'cet', label: 'Central European Time (CET)' },
+      { value: 'eet', label: 'Eastern European Time (EET)' },
+      { value: 'west', label: 'Western European Summer Time (WEST)' },
+      { value: 'cat', label: 'Central Africa Time (CAT)' },
+      { value: 'eat', label: 'East Africa Time (EAT)' }
+    ]
+  },
+  {
+    label: 'Asia',
+    items: [
+      { value: 'msk', label: 'Moscow Time (MSK)' },
+      { value: 'ist', label: 'India Standard Time (IST)' },
+      { value: 'cst_china', label: 'China Standard Time (CST)' },
+      { value: 'jst', label: 'Japan Standard Time (JST)' },
+      { value: 'kst', label: 'Korea Standard Time (KST)' },
+      { value: 'ist_indonesia', label: 'Indonesia Central Standard Time (WITA)' }
+    ]
+  },
+  {
+    label: 'Australia & Pacific',
+    items: [
+      { value: 'awst', label: 'Australian Western Standard Time (AWST)' },
+      { value: 'acst', label: 'Australian Central Standard Time (ACST)' },
+      { value: 'aest', label: 'Australian Eastern Standard Time (AEST)' },
+      { value: 'nzst', label: 'New Zealand Standard Time (NZST)' },
+      { value: 'fjt', label: 'Fiji Time (FJT)' }
+    ]
+  },
+  {
+    label: 'South America',
+    items: [
+      { value: 'art', label: 'Argentina Time (ART)' },
+      { value: 'bot', label: 'Bolivia Time (BOT)' },
+      { value: 'brt', label: 'Brasilia Time (BRT)' },
+      { value: 'clt', label: 'Chile Standard Time (CLT)' }
+    ]
+  }
+];
+
 export const Scrollable = meta.story({
   render: props => (
     <BasicField label='Name'>
-      <Select {...props}>
+      <Select items={timezones.flatMap(group => group.items)} {...props}>
         <SelectTrigger>
           <SelectValue placeholder='Select a timezone' />
         </SelectTrigger>
         <SelectContent>
-          <SelectGroup>
-            <SelectLabel>North America</SelectLabel>
-            <SelectItem value='est'>Eastern Standard Time (EST)</SelectItem>
-            <SelectItem value='cst'>Central Standard Time (CST)</SelectItem>
-            <SelectItem value='mst'>Mountain Standard Time (MST)</SelectItem>
-            <SelectItem value='pst'>Pacific Standard Time (PST)</SelectItem>
-            <SelectItem value='akst'>Alaska Standard Time (AKST)</SelectItem>
-            <SelectItem value='hst'>Hawaii Standard Time (HST)</SelectItem>
-          </SelectGroup>
-          <SelectSeparator />
-          <SelectGroup>
-            <SelectLabel>Europe & Africa</SelectLabel>
-            <SelectItem value='gmt'>Greenwich Mean Time (GMT)</SelectItem>
-            <SelectItem value='cet'>Central European Time (CET)</SelectItem>
-            <SelectItem value='eet'>Eastern European Time (EET)</SelectItem>
-            <SelectItem value='west'>Western European Summer Time (WEST)</SelectItem>
-            <SelectItem value='cat'>Central Africa Time (CAT)</SelectItem>
-            <SelectItem value='eat'>East Africa Time (EAT)</SelectItem>
-          </SelectGroup>
-          <SelectSeparator />
-          <SelectGroup>
-            <SelectLabel>Asia</SelectLabel>
-            <SelectItem value='msk'>Moscow Time (MSK)</SelectItem>
-            <SelectItem value='ist'>India Standard Time (IST)</SelectItem>
-            <SelectItem value='cst_china'>China Standard Time (CST)</SelectItem>
-            <SelectItem value='jst'>Japan Standard Time (JST)</SelectItem>
-            <SelectItem value='kst'>Korea Standard Time (KST)</SelectItem>
-            <SelectItem value='ist_indonesia'>Indonesia Central Standard Time (WITA)</SelectItem>
-          </SelectGroup>
-          <SelectSeparator />
-          <SelectGroup>
-            <SelectLabel>Australia & Pacific</SelectLabel>
-            <SelectItem value='awst'>Australian Western Standard Time (AWST)</SelectItem>
-            <SelectItem value='acst'>Australian Central Standard Time (ACST)</SelectItem>
-            <SelectItem value='aest'>Australian Eastern Standard Time (AEST)</SelectItem>
-            <SelectItem value='nzst'>New Zealand Standard Time (NZST)</SelectItem>
-            <SelectItem value='fjt'>Fiji Time (FJT)</SelectItem>
-          </SelectGroup>
-          <SelectSeparator />
-          <SelectGroup>
-            <SelectLabel>South America</SelectLabel>
-            <SelectItem value='art'>Argentina Time (ART)</SelectItem>
-            <SelectItem value='bot'>Bolivia Time (BOT)</SelectItem>
-            <SelectItem value='brt'>Brasilia Time (BRT)</SelectItem>
-            <SelectItem value='clt'>Chile Standard Time (CLT)</SelectItem>
-          </SelectGroup>
+          {timezones.map((group, index) => (
+            <Fragment key={group.label}>
+              {index > 0 && <SelectSeparator />}
+              <SelectGroup>
+                <SelectLabel>{group.label}</SelectLabel>
+                {group.items.map(zone => (
+                  <SelectItem key={zone.value} value={zone.value}>
+                    {zone.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </Fragment>
+          ))}
         </SelectContent>
       </Select>
     </BasicField>
@@ -162,16 +192,16 @@ export const Scrollable = meta.story({
 Default.test('select', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('combobox');
   await expect(input).toHaveTextContent('Select a fruit');
-  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
 
   await userEvent.click(input);
   await waitFor(async () => {
     await expect(screen.getByRole('listbox')).toBeVisible();
   });
   await expect(screen.getByRole('group')).toHaveTextContent('Fruits');
-  await expect(screen.getAllByRole('option')).toHaveLength(5);
+  await expect(await screen.findAllByRole('option')).toHaveLength(5);
 
-  await userEvent.keyboard('[Enter]');
+  await userEvent.click(screen.getByRole('option', { name: 'Apple' }));
   await expect(input).toHaveTextContent('Apple');
 });
 
@@ -179,27 +209,28 @@ Default.test('select can be handled with keyboard', async ({ canvas, userEvent }
   const select = canvas.getByRole('combobox');
   await userEvent.keyboard('[Tab]');
   await expect(select).toHaveFocus();
-  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
 
   await userEvent.keyboard('[Enter]');
   await expect(screen.getByRole('listbox')).toBeInTheDocument();
-  await userEvent.keyboard('[Enter]');
-  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await userEvent.keyboard('[Home][Enter]');
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   await userEvent.keyboard('[Space]');
   await expect(screen.getByRole('listbox')).toBeInTheDocument();
 
   const option1 = screen.getByRole('option', { name: 'Apple' });
   const option2 = screen.getByRole('option', { name: 'Banana' });
-  await expect(option1).toHaveAttribute('data-state', 'checked');
-  await expect(option2).toHaveAttribute('data-state', 'unchecked');
+  await waitFor(async () => expect(option1).toHaveAttribute('aria-selected', 'true'));
+  await expect(option2).toHaveAttribute('aria-selected', 'false');
   await expect(option1).toHaveAttribute('data-highlighted');
   await expect(option2).not.toHaveAttribute('data-highlighted');
+  await waitFor(async () => expect(option1).toHaveFocus());
   await userEvent.keyboard('[ArrowDown]');
-  await expect(option1).not.toHaveAttribute('data-highlighted');
-  await expect(option2).toHaveAttribute('data-highlighted');
+  await waitFor(async () => expect(option1).not.toHaveAttribute('data-highlighted'));
+  await waitFor(async () => expect(option2).toHaveAttribute('data-highlighted'));
 
   await userEvent.keyboard('[Enter]');
-  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   await expect(select).toHaveTextContent('Banana');
 });
 
@@ -208,7 +239,7 @@ UnknownValue.test('unknown value', async ({ canvas, userEvent }) => {
   await expect(input).toHaveTextContent('grapes');
 
   await userEvent.click(input);
-  await expect(screen.getAllByRole('option')).toHaveLength(3);
+  await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 
 EmptyValue.test('empty value', async ({ canvas, userEvent }) => {
@@ -216,14 +247,14 @@ EmptyValue.test('empty value', async ({ canvas, userEvent }) => {
   await expect(input).toHaveTextContent('Placeholder');
 
   await userEvent.click(input);
-  await expect(screen.getAllByRole('option')).toHaveLength(2);
+  await expect(await screen.findAllByRole('option')).toHaveLength(2);
 
-  await userEvent.keyboard('[Enter]');
-  await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('option', { name: 'Apple' }));
+  await waitFor(async () => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   await expect(input).toHaveTextContent('Apple');
 
   await userEvent.click(input);
-  await expect(screen.getAllByRole('option')).toHaveLength(3);
+  await expect(await screen.findAllByRole('option')).toHaveLength(3);
 });
 
 Default.test(
@@ -244,4 +275,47 @@ Default.test(
 
 Default.test('disabled mode', { args: { disabled: true } }, async ({ canvas }) => {
   await expect(canvas.getByRole('combobox')).toBeDisabled();
+});
+
+Default.test('chevron is vertically centered', async ({ canvas }) => {
+  const select = canvas.getByRole('combobox');
+  const icon = select.querySelector<HTMLElement>('.ivy-chevron');
+  await expect(icon).not.toBeNull();
+  if (!icon) throw new Error('Select chevron is missing');
+  const triggerBounds = select.getBoundingClientRect();
+  const iconBounds = icon.getBoundingClientRect();
+  await expect(Math.abs((triggerBounds.top + triggerBounds.bottom - iconBounds.top - iconBounds.bottom) / 2)).toBeLessThanOrEqual(1);
+  await expect(icon.parentElement).toBe(select);
+  await expect(icon).toBeEmptyDOMElement();
+});
+
+Scrollable.test('grouped items display their label after selection', async ({ canvas, userEvent }) => {
+  const select = canvas.getByRole('combobox');
+  await userEvent.click(select);
+  await userEvent.click(await screen.findByRole('option', { name: 'Japan Standard Time (JST)' }));
+  await expect(select).toHaveTextContent('Japan Standard Time (JST)');
+});
+
+Scrollable.test('list scrolls and hover arrows reach offscreen items', async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole('combobox'));
+  const list = await screen.findByRole('listbox');
+  await waitFor(async () => expect(list.scrollHeight).toBeGreaterThan(list.clientHeight));
+  const popup = list.closest('.ui-select-content');
+  if (!popup) throw new Error('Select popup is missing');
+  await expect(popup.scrollHeight).toBeLessThanOrEqual(popup.clientHeight + 1);
+  await waitFor(async () => expect(popup.querySelector('[data-direction=down]')).not.toBeNull());
+  const down = popup.querySelector<HTMLElement>('[data-direction=down]');
+  if (!down) throw new Error('Scroll-down arrow is missing');
+  await waitFor(async () => expect(down).toBeVisible());
+  down.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, movementY: 1 }));
+  await waitFor(async () => expect(list.scrollTop).toBeGreaterThan(0));
+  await userEvent.unhover(down);
+  await userEvent.keyboard('[End]');
+  const last = screen.getByRole('option', { name: 'Chile Standard Time (CLT)' });
+  await waitFor(async () => {
+    await expect(last).toHaveFocus();
+    await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1);
+  });
+  await userEvent.keyboard('[Enter]');
+  await expect(canvas.getByRole('combobox')).toHaveTextContent('Chile Standard Time (CLT)');
 });

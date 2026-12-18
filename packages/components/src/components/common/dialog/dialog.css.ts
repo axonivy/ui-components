@@ -34,7 +34,7 @@ export const overlay = style({
   inset: 0,
   position: 'fixed',
   selectors: {
-    '&[data-state="closed"]': {
+    '&[data-ending-style]': {
       animationName: exitOverlay
     }
   },
@@ -65,7 +65,7 @@ export const content = style({
   left: '50%',
   transform: 'translate(-50%, -50%)',
   selectors: {
-    '&[data-state="closed"]': {
+    '&[data-ending-style]': {
       animationName: exit
     }
   },

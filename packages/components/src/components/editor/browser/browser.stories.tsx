@@ -8,7 +8,7 @@ import { Input, InputGroup } from '@/components/common/input/input';
 import { generateConditionString, logicOperators, operators } from '@/components/editor/condition-builder/condition-builder-utils';
 import { useConditionBuilder } from '@/components/editor/condition-builder/useConditionBuilder';
 import { IvyIcons } from '@axonivy/ui-icons';
-import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@radix-ui/react-popover';
+import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@/components/common/popover/popover';
 import { useState } from 'react';
 import { BrowserDialogContent, BrowsersView, useBrowser } from './browser';
 import { CmsInfoProvider, FunctionInfoProvider } from './browser-info-provider';
