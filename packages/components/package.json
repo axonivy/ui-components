@@ -31,7 +31,7 @@
     "cn": "0.5.2",
     "downshift": "9.0.13",
     "react-hotkeys-hook": "5.4.0",
-    "react-resizable-panels": "4.27.2",
+    "react-resizable-panels": "4.27.4",
     "sonner": "2.0.8"
   },
   "peerDependencies": {
