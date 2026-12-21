@@ -132,6 +132,18 @@ export const browserTableViewport = style({
   overflow: 'auto'
 });
 
+export const browserLoadMoreCell = style({
+  padding: 0
+});
+
+export const browserLoadMoreButton = style({
+  width: '100%',
+  height: 32,
+  justifyContent: 'flex-start',
+  borderRadius: 0,
+  paddingInline: vars.size.s2
+});
+
 export const info = style({
   color: vars.color.n500,
   textOverflow: 'ellipsis',
