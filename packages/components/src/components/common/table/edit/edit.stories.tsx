@@ -1,5 +1,5 @@
 import preview from '../../../../storybook/preview';
-import { expect, screen, type within } from 'storybook/test';
+import { expect, screen, type within, waitFor } from 'storybook/test';
 import { dataTableHelper } from '@/components/common/table/utils';
 import { flexRender, useTable } from '@tanstack/react-table';
 import { Fragment, useState } from 'react';
@@ -111,12 +111,12 @@ Default.test('select', async ({ canvas, userEvent }) => {
   await expect(select).toHaveTextContent('Success');
 
   await userEvent.click(requireElement(select));
-  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');
-  await expect(canvas.getAllByRole('row')[1]).toHaveAttribute('data-state', 'selected');
-  await expect(canvas.getAllByRole('combobox')[0]).toHaveTextContent('Failed');
+  await waitFor(async () => expect(canvas.getAllByRole('row')[1]).toHaveAttribute('data-state', 'selected'));
+  await waitFor(async () => expect(canvas.getAllByRole('combobox')[0]).toHaveTextContent('Failed'));
 });
 
 Default.test('input', async ({ canvas, userEvent }) => {
@@ -208,7 +208,8 @@ Default.test('open select menu with enter and nav with arrow', async ({ canvas, 
   await user.keyboard('[Tab]');
   await expect(rows[1]?.getElementsByTagName('td')[0]?.getElementsByTagName('button')[0]).toHaveFocus();
   await user.keyboard('[Enter]');
-  await expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  await waitFor(async () => expect(select).toHaveAttribute('aria-expanded', 'true'));
+  await waitFor(async () => expect(screen.getByRole('option', { name: 'Success' })).toHaveFocus());
 
   await userEvent.keyboard('[ArrowDown]');
   await userEvent.keyboard('[Enter]');
