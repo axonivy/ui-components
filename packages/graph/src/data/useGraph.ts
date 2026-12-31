@@ -1,7 +1,5 @@
 import {
   addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   MarkerType,
   useReactFlow,
   type Edge,
@@ -35,8 +33,8 @@ const useGraph = ({ graphNodes, options }: GraphProps) => {
     setEdges(getLayoutedElements({ ...mapNodesAndEdges(graphNodes, getNodes(), options), direction: 'TB' }).edges);
   }
 
-  const onNodesChange: OnNodesChange = useCallback(changes => setNodes(nds => applyNodeChanges(changes, nds)), [setNodes]);
-  const onEdgesChange: OnEdgesChange = useCallback(changes => setEdges(eds => applyEdgeChanges(changes, eds)), [setEdges]);
+  const onNodesChange: OnNodesChange = useCallback(changes => setNodes(nds => changes.applyTo(nds)), [setNodes]);
+  const onEdgesChange: OnEdgesChange = useCallback(changes => setEdges(eds => changes.applyTo(eds)), [setEdges]);
 
   const onConnect: OnConnect = useCallback(
     params =>
