@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { WS } from 'vitest-websocket-mock';
-import { createMessageConnection } from 'vscode-jsonrpc';
+import { createMessageConnection } from 'vscode-jsonrpc/browser';
 import { BaseRpcClient } from './base-rpc-client';
 import { webSocketConnection, type Connection, type WebSocketConnectionHandler, type WebSocketOptions } from './ws-connection-provider';
 

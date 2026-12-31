@@ -1,2 +1,2 @@
-export { createMessageConnection, Emitter } from 'vscode-jsonrpc';
-export type { Disposable, Logger, Message, MessageConnection } from 'vscode-jsonrpc';
+export { createMessageConnection, Emitter } from 'vscode-jsonrpc/browser';
+export type { Disposable, Logger, Message, MessageConnection } from 'vscode-jsonrpc/browser';

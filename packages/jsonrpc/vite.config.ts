@@ -19,6 +19,11 @@ export default defineConfig({
       formats: ['es']
     }
   },
+  ssr: {
+    resolve: {
+      conditions: ['browser']
+    }
+  },
   test: {
     name: 'jsonrpc',
     include: ['src/**/*.test.ts?(x)'],
